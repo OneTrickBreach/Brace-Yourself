@@ -1,0 +1,11 @@
+# Normalise line endings so Windows and WSL/Linux checkouts produce identical diffs.
+* text=auto eol=lf
+
+# Binary files: never touch.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.docx  binary
+*.pptx  binary
+*.parquet binary

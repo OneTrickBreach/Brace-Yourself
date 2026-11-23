@@ -1,0 +1,11 @@
+# GSM8K: grade-school math word problems (Cobbe et al., 2021) [ref 11].
+name: gsm8k
+source:
+  hf_id: openai/gsm8k
+  config: main
+  split: test
+n_items: 1319               # full test set, no subsampling
+answer_type: number         # gold = the number after "####" in the GSM8K solution
+scoring: exact_match_numeric
+neutral_key_items: 300      # size of this task's share of the neutral-key subset
+license: MIT

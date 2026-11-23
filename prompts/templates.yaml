@@ -1,0 +1,35 @@
+# Prompt templates. See prompts/README.md for the composition rule.
+#
+#   final prompt = system + task_instructions[task] + question + format_blocks[condition]
+#
+# ONLY the format block may differ between conditions (M1 §3, "Prompt controls").
+# Placeholders: {question}. Never put a worked example containing a gold answer in a
+# format block (schema examples must not leak answers).
+#
+# TODO(team): write the actual wording during the pilot, then freeze it.
+# After the freeze, changing any string here means rerunning everything.
+
+version: 0                  # bump on every change after freeze; recorded in run metadata
+
+system: null                # TODO; or leave null to use each model's default chat template only
+
+task_instructions:
+  gsm8k: null
+  last_letter: null
+  sports_understanding: null
+
+# One block per condition id in configs/conditions.yaml (tests enforce this).
+format_blocks:
+  free_ra: null             # e.g. ends with a "Reasoning: …" then "Answer: …" template
+  free_ar: null             # mirror of free_ra: "Answer: …" then "Reasoning: …"
+  prompted_ra: null         # asks for JSON with keys in R→A order; no decoding constraint
+  prompted_ar: null
+  enforced_ra: null         # same wording as prompted_ra; the grammar does the enforcing
+  enforced_ar: null
+  answer_only: null
+  enforced_ra_neutral: null # must explain that field_a = reasoning, field_b = answer
+  enforced_ar_neutral: null # must explain that field_a = answer, field_b = reasoning
+
+two_pass:
+  pass1: null               # free-form reasoning, no format requirement
+  pass2: null               # "format the response above as JSON"; takes {pass1_output}

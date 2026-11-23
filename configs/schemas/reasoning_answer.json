@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reasoning_answer",
+  "$comment": "R->A. Property order is the intended generation order; JSON Schema itself does not enforce order, so emitted order is logged and checked.",
+  "type": "object",
+  "properties": {
+    "reasoning": { "type": "string" },
+    "answer": { "type": "string" }
+  },
+  "required": ["reasoning", "answer"],
+  "additionalProperties": false
+}

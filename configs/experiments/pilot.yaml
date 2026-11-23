@@ -1,0 +1,23 @@
+# Pilot (M1 schedule: Nov 14–21). Goal: a 100–200-generation check per model before the
+# main runs. It checks:
+#   - throughput and VRAM on the RTX 5070 Ti (12 GB) under WSL2
+#   - failure modes (crashes, truncation, invalid JSON)
+#   - ORDER COMPLIANCE: does the engine emit keys in the schema's declared order?
+#     Also check whitespace and additionalProperties handling.
+#   - answer extractor behaviour on real outputs
+#
+# 5 items × 3 tasks × 9 generations (6 core + answer-only + 2 two-pass)
+# + 5 items × 2 tasks × 2 neutral-key (GSM8K and Last Letter only) = 155 generations per model.
+name: pilot
+models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]
+tasks: [gsm8k, last_letter, sports_understanding]
+conditions: all
+n_items_per_task: 5
+item_seed: 6180
+
+decoding:
+  temperature: 0.0          # greedy
+  max_tokens: 1024
+  seed: 6180
+
+output_dir: results/generations/pilot

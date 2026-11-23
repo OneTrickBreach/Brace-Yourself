@@ -1,0 +1,86 @@
+# Experimental conditions: M1 proposal §3 and Table 1.
+#
+#   constraint  free     : plain text with a matched template ("Reasoning: … Answer: …" for R→A,
+#                          "Answer: … Reasoning: …" for A→R)
+#               prompted : JSON requested in the prompt, with no decoding constraint
+#               enforced : JSON enforced by grammar-constrained decoding (vLLM + XGrammar)
+#   order       ra = reasoning → answer, ar = answer → reasoning, none = no reasoning field
+#   schema      file stem in configs/schemas/ (JSON conditions only). The schema's declared
+#               property order IS the intended generation order. Emitted order is logged and
+#               checked, never assumed (M1 §3, "Ordering control").
+#   keys        which JSON key carries which role (the scorer reads the answer from keys.answer)
+#
+# Rule: only the format requirement differs between conditions. Question, checkpoint, wording,
+# token budget and decoding settings are held fixed (M1 §3, "Prompt controls").
+#
+# Generations per item: 6 core + 1 answer-only + 2 two-pass (+2 neutral-key on subset items).
+
+conditions:
+  # --- Core 3×2: constraint × order ------------------------------------------------------
+  free_ra:
+    group: core
+    constraint: free
+    order: ra
+  free_ar:
+    group: core
+    constraint: free
+    order: ar
+  prompted_ra:
+    group: core
+    constraint: prompted
+    order: ra
+    schema: reasoning_answer
+    keys: {reasoning: reasoning, answer: answer}
+  prompted_ar:
+    group: core
+    constraint: prompted
+    order: ar
+    schema: answer_reasoning
+    keys: {reasoning: reasoning, answer: answer}
+  enforced_ra:
+    group: core
+    constraint: enforced
+    order: ra
+    schema: reasoning_answer
+    keys: {reasoning: reasoning, answer: answer}
+  enforced_ar:
+    group: core
+    constraint: enforced
+    order: ar
+    schema: answer_reasoning
+    keys: {reasoning: reasoning, answer: answer}
+
+  # --- Control: no visible reasoning (the floor for H1) ---------------------------------
+  answer_only:
+    group: control
+    constraint: enforced    # TODO(team): the proposal leaves the constraint level implicit; enforced assumed
+    order: none
+    schema: answer_only
+    keys: {answer: answer}
+
+  # --- Reference: reason freely, then format (M1 refs [6, 7]) ----------------------------
+  two_pass:
+    group: reference
+    order: ra
+    pass1:
+      constraint: free      # free-form reasoning, no format block
+    pass2:
+      constraint: enforced  # format pass-1 output as JSON
+      schema: answer_only   # TODO(team): or reasoning_answer (copy the reasoning too); decide in pilot
+      keys: {answer: answer}
+
+  # --- Neutral-key subset: separates a field's NAME from its POSITION (H3) ----------------
+  # field_a always comes first, so alphabetical order == positional order. Even an
+  # engine that sorts keys alphabetically (M1 ref [4]) cannot silently flip the order.
+  enforced_ra_neutral:
+    group: neutral_key
+    constraint: enforced
+    order: ra
+    schema: neutral_ra
+    keys: {reasoning: field_a, answer: field_b}
+  enforced_ar_neutral:
+    group: neutral_key
+    constraint: enforced
+    order: ar
+    schema: neutral_ar
+    keys: {answer: field_a, reasoning: field_b}

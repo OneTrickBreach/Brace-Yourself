@@ -1,0 +1,14 @@
+# Gemma-3-4B-it. Multimodal checkpoint, used text-only here.
+name: gemma3-4b
+hf_id: google/gemma-3-4b-it
+revision: null              # TODO(pilot): pin the exact commit hash
+dtype: bfloat16
+quantization: null
+max_model_len: 4096
+gpu_memory_utilization: 0.90
+license: Gemma Terms of Use
+gated: true                 # accept the license on Hugging Face and set HF_TOKEN in .env
+run_priority: 1
+notes: >
+  Text-only use. If VRAM is tight on 12 GB, disable the image inputs in the engine
+  (e.g. vLLM's limit_mm_per_prompt) during the pilot.

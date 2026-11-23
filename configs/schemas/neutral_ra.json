@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "neutral_ra",
+  "$comment": "Neutral keys, R->A: field_a = reasoning, field_b = answer. Roles are conveyed only by the (matched) prompt instructions.",
+  "type": "object",
+  "properties": {
+    "field_a": { "type": "string" },
+    "field_b": { "type": "string" }
+  },
+  "required": ["field_a", "field_b"],
+  "additionalProperties": false
+}

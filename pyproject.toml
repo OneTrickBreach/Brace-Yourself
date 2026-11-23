@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brace-yourself"
+version = "0.1.0"
+description = "Is the JSON 'tax' on LLM reasoning paid by the format, or by the field order? (CS6180 Fall 2026)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Ishan Biswas" },
+  { name = "Pranav Gupta" },
+  { name = "Vivek Gopalakrishnan Iyer" },
+]
+# Core deps: data prep, scoring and analysis. These work on any OS (Windows included).
+dependencies = [
+  "datasets>=2.19",
+  "jsonschema>=4.21",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "python-dotenv>=1.0",
+  "pyyaml>=6.0",
+  "scipy>=1.11",
+  "statsmodels>=0.14",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Generation needs Linux or WSL2 with CUDA. vLLM brings torch, transformers and xgrammar.
+# TODO(pilot): pin the exact vLLM version once the pilot passes, and record it in every run's meta.json.
+gen = ["vllm"]
+dev = ["ipykernel>=6", "pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "scripts", "tests"]
+extend-exclude = ["_archive", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

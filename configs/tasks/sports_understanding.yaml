@@ -1,0 +1,14 @@
+# Sports Understanding (BIG-bench; Srivastava et al., 2023) [ref 12]: the low-reasoning classification control used for H4.
+name: sports_understanding
+source: null                # TODO(data owners): pick the BIG-bench source/mirror and record it in data/README.md
+n_items: 300                # fixed-seed sample
+sample_seed: 6180           # TODO(data owners): confirm before freezing data/processed/
+answer_type: label
+labels: null                # TODO(data owners): set to the source's label strings (e.g. plausible / implausible)
+scoring: exact_match_label
+neutral_key_items: 0        # not part of the neutral-key subset
+license: Apache-2.0
+
+# Ceiling rule (M1 §3): if any model scores > 95% in free text, H4 is untestable for
+# that model; we then add a harder classification subtask.
+ceiling_threshold: 0.95

@@ -1,0 +1,11 @@
+# Qwen3-4B-Instruct-2507: non-thinking instruct variant (no hidden-thinking channel).
+name: qwen3-4b
+hf_id: Qwen/Qwen3-4B-Instruct-2507
+revision: null              # TODO(pilot): pin the exact commit hash
+dtype: bfloat16
+quantization: null
+max_model_len: 4096         # prompt + 2,048-token robustness budget fits comfortably
+gpu_memory_utilization: 0.90
+license: Apache-2.0
+gated: false
+run_priority: 1             # M1 schedule: Qwen and Gemma run first

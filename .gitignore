@@ -1,0 +1,89 @@
+# ---------------------------------------------------------------------------
+# Local-only project context (drafts, course files, personal docs). Never push.
+# ---------------------------------------------------------------------------
+_archive/
+
+# ---------------------------------------------------------------------------
+# Secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Data: raw downloads are regenerable. Frozen item lists in data/processed/
+# and hand annotations in data/annotations/ ARE committed (small, needed to
+# reproduce results).
+# ---------------------------------------------------------------------------
+data/raw/*
+!data/raw/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Results: raw generations and per-item scores are large, so share them via
+# the team Drive. Run metadata sidecars (*.meta.json), aggregate tables and
+# final figures ARE committed.
+# ---------------------------------------------------------------------------
+results/generations/**
+!results/generations/**/
+!results/generations/.gitkeep
+!results/generations/**/*.meta.json
+results/scored/**
+!results/scored/**/
+!results/scored/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Model weights / caches (never commit weights)
+# ---------------------------------------------------------------------------
+hf_cache/
+.cache/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Jupyter
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# LaTeX build artefacts (report / poster)
+# ---------------------------------------------------------------------------
+reports/**/*.aux
+reports/**/*.bbl
+reports/**/*.blg
+reports/**/*.fdb_latexmk
+reports/**/*.fls
+reports/**/*.log
+reports/**/*.out
+reports/**/*.synctex.gz
+reports/**/*.toc
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

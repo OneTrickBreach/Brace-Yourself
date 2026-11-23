@@ -1,0 +1,20 @@
+# Llama-3.1-8B-Instruct. Runs as a FIXED 4-bit build so it fits in 12 GB (M1 proposal §3, Validity checks).
+name: llama31-8b
+hf_id: null                 # TODO(pilot): choose and pin one 4-bit build (e.g. an AWQ/GPTQ INT4 repo) and its revision
+base_hf_id: meta-llama/Llama-3.1-8B-Instruct
+revision: null
+dtype: float16
+quantization: awq           # TODO(pilot): match whichever 4-bit build is chosen
+max_model_len: 4096
+gpu_memory_utilization: 0.90
+license: Llama 3.1 Community License
+gated: true
+run_priority: 2
+
+# Quantization confound check: rerun a 300-item subsample at 16-bit on Colab and
+# list the confound as a limitation.
+fp16_reference:
+  hf_id: meta-llama/Llama-3.1-8B-Instruct
+  dtype: bfloat16
+  n_items: 300
+  where: colab

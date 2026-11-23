@@ -1,0 +1,11 @@
+# Phi-4-mini-instruct (3.8B).
+name: phi4-mini
+hf_id: microsoft/Phi-4-mini-instruct
+revision: null              # TODO(pilot): pin the exact commit hash
+dtype: bfloat16
+quantization: null
+max_model_len: 4096
+gpu_memory_utilization: 0.90
+license: MIT
+gated: false
+run_priority: 2
