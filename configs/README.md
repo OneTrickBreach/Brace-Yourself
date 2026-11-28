@@ -6,7 +6,8 @@ experiment file plus the model, task, condition, schema and prompt files it refe
 | Path | What it defines |
 |---|---|
 | `experiments/pilot.yaml` | Pilot: 155 generations per model to check throughput, VRAM and **key-order compliance** |
-| `experiments/main.yaml` | Main runs, the neutral-key subset, and the robustness reruns (2,048 tokens, sampled seeds, Llama fp16) |
+| `experiments/main.yaml` | Main runs, 500-first (GSM8K first wave + all Last Letter and Sports items): 12,232 generations per model, including the neutral-key subset. Also the robustness reruns (2,048 tokens, sampled seeds, Llama fp16) |
+| `experiments/topup.yaml` | The other 819 GSM8K items, run only if the pilot gate allows (PLAN.md): 7,371 generations per model |
 | `conditions.yaml` | The 3×2 core (free / prompted / enforced × R→A / A→R), answer-only control, two-pass reference, neutral-key pair |
 | `schemas/*.json` | JSON Schemas for the JSON conditions. **Declared property order = intended generation order.** |
 | `models/*.yaml` | One file per model: HF id, pinned revision, dtype, quantization, license |

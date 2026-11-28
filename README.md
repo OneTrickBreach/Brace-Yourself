@@ -42,7 +42,7 @@ When an LLM must return JSON, how much of any change in task accuracy is attribu
 | **Budget** | 12,232 generations per model (48,928 in total); 19,603 per model with the top-up |
 | **Stats** | Wilson CIs · exact McNemar + Holm · TOST (±2 pp) · mixed-effects logit (item random effect) |
 
-Everything above is encoded in [`configs/`](configs/). `pytest` checks it against the proposal's numbers.
+Everything above is encoded in [`configs/`](configs/). `pytest` checks it against the numbers in [PLAN.md](PLAN.md).
 
 ## Repository layout
 
@@ -53,7 +53,7 @@ Everything above is encoded in [`configs/`](configs/). `pytest` checks it agains
 │   ├── schemas/              JSON Schemas; declared key order = intended generation order
 │   ├── models/               one YAML per model (HF id, revision, dtype, quantization)
 │   ├── tasks/                one YAML per task (source, size, seed, scoring rule)
-│   └── experiments/          pilot.yaml, main.yaml
+│   └── experiments/          pilot.yaml, main.yaml (500-first), topup.yaml
 ├── prompts/                  prompt templates; only the format block varies per condition
 ├── data/
 │   ├── raw/                  downloads (gitignored)
@@ -75,7 +75,7 @@ Everything above is encoded in [`configs/`](configs/). `pytest` checks it agains
 │   └── figures/              final figures (committed)
 ├── reports/                  M2 poster, M3 NeurIPS paper (+ references.bib)
 ├── docs/                     submitted M1 proposal and team charter
-└── tests/                    config consistency, validity, run plan, stats
+└── tests/                    config consistency, validity, run plan, stats, fake-data fixtures
 ```
 
 ## Setup

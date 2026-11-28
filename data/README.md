@@ -2,7 +2,7 @@
 
 | Folder | Contents | In git? |
 |---|---|---|
-| `raw/` | Untouched downloads. Each task folder has a `SOURCE.md` with provenance and hashes | No, regenerable |
+| `raw/` | Untouched downloads, at each task config's `local_file` path. Pinned sources are in the table below | No, regenerable |
 | `processed/` | **Frozen** item files and id lists, produced by `scripts/prepare_data.py` | **Yes**, small and needed to reproduce results |
 | `annotations/` | Hand labels: extractor validation (50 items) and the error-analysis audit (~150 failures) | **Yes** |
 

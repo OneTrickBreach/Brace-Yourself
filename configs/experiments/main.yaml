@@ -31,7 +31,7 @@ robustness:
     n_items: 300
   sampled_seeds:            # sampling robustness
     seeds: [1, 2, 3]
-    temperature: null       # TODO(team): fix at the Dec 1 freeze
+    temperature: 0.7        # PLAN.md default (frozen Dec 1)
     n_items: 300
   llama_fp16_reference:     # quantization confound; see configs/models/llama31-8b.yaml
     n_items: 300

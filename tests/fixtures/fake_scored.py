@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from brace.config import RESULTS_DIR
+
 MODELS = {"fake-a": 0.4, "fake-b": -0.3}                     # model ability offset (logit)
 TASKS = {"gsm8k": 0.6, "last_letter": 0.3, "sports_understanding": 1.0}  # base logit
 ORDER_PENALTY = {"gsm8k": 1.4, "last_letter": 1.2, "sports_understanding": 0.15}
@@ -89,7 +91,7 @@ def make_fake_scored(n_items: int = 120, seed: int = 6180) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Write synthetic scored records.")
     parser.add_argument("--items", type=int, default=120, help="items per task")
-    parser.add_argument("--out", type=Path, default=Path("results/scored/fake"))
+    parser.add_argument("--out", type=Path, default=RESULTS_DIR / "scored" / "fake")
     args = parser.parse_args()
     df = make_fake_scored(args.items)
     for (model, task, cond), g in df.groupby(["model", "task", "condition"]):
