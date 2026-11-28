@@ -53,7 +53,7 @@ conditions:
   # --- Control: no visible reasoning (the floor for H1) ---------------------------------
   answer_only:
     group: control
-    constraint: enforced    # TODO(team): the proposal leaves the constraint level implicit; enforced assumed
+    constraint: enforced    # PLAN.md default (frozen Dec 1): enforced JSON
     order: none
     schema: answer_only
     keys: {answer: answer}

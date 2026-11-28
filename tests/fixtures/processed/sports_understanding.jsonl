@@ -1,0 +1,2 @@
+{"id": "sports_understanding-0000", "task": "sports_understanding", "question": "Is the following sentence plausible? \"Elias Lindholm beat the buzzer.\"", "gold": "no", "meta": {"source_index": 0}}
+{"id": "sports_understanding-0001", "task": "sports_understanding", "question": "Is the following sentence plausible? \"John Carlson scored in the third period.\"", "gold": "yes", "meta": {"source_index": 1}}

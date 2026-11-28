@@ -1,0 +1,20 @@
+# GSM8K top-up (PLAN.md): the 819 GSM8K items not in the first wave. Run only if the pilot
+# gate projects that main (500-first) finishes for all four models by Dec 8.
+# Per model: 9 × 819 = 7,371. main + topup = 19,603 per model (the full 1,319-item design).
+name: topup
+models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]
+tasks: [gsm8k]
+conditions: [core, control, reference]
+
+item_subsets:
+  gsm8k: {file: gsm8k_topup.json, n_items: 819}
+
+neutral_key:
+  enabled: false            # the neutral-key items all sit inside the first wave
+
+decoding:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 6180
+
+output_dir: results/generations/topup

@@ -4,8 +4,10 @@ Run on every output of a JSON condition (prompted, enforced, answer-only, neutra
 two-pass pass 2). Parsing is strict: the whole output must be one JSON object, so
 prompted-JSON outputs wrapped in prose or code fences count as parse failures.
 
-TODO(team): before the freeze, decide whether to strip markdown code fences for prompted
-JSON. Whatever rule is chosen must apply identically to every JSON arm and be reported.
+Decided (PLAN.md): strict parsing is primary for every JSON arm. A code fence or prose
+around the JSON is a parse failure. The lenient re-score (strip fences, recover the answer
+from broken JSON) is a separate sensitivity field, ``lenient_correct``, computed in
+scoring/extract.py and scoring/metrics.py, not here.
 """
 
 from __future__ import annotations

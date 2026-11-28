@@ -4,8 +4,17 @@ source:
   hf_id: openai/gsm8k
   config: main
   split: test
-n_items: 1319               # full test set, no subsampling
-answer_type: number         # gold = the number after "####" in the GSM8K solution
+  revision: 740312add88f781978c0658806c59bc2815b9866   # HF commit, verified Nov 23 (data/README.md)
+  local_file: data/raw/gsm8k/main/test-00000-of-00001.parquet   # used if present, else HF
+n_items: 1319               # full test set, frozen in data/processed/gsm8k.jsonl
+answer_type: number         # gold = the number after "####" in the GSM8K solution, commas removed
 scoring: exact_match_numeric
-neutral_key_items: 300      # size of this task's share of the neutral-key subset
+neutral_key_items: 300      # drawn from inside first_wave (PLAN.md)
 license: MIT
+
+# 500-first (PLAN.md, after the prof's M1 feedback): a fixed 500-item subset runs first for
+# every model and condition (data/processed/gsm8k_500.json). The other 819 items
+# (gsm8k_topup.json) run only if the pilot gate says there is time.
+first_wave:
+  n_items: 500
+  seed: 6180

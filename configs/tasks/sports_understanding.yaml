@@ -1,13 +1,19 @@
-# Sports Understanding (BIG-bench; Srivastava et al., 2023) [ref 12]: the low-reasoning classification control used for H4.
+# Sports Understanding, BIG-Bench Hard version (Suzgun et al., 2023): the low-reasoning
+# classification control used for H4. This is the BBH subset of the BIG-bench task
+# (Srivastava et al., 2023) [ref 12], not a sample of the full task (PLAN.md).
 name: sports_understanding
-source: null                # TODO(data owners): pick the BIG-bench source/mirror and record it in data/README.md
-n_items: 300                # fixed-seed sample
-sample_seed: 6180           # TODO(data owners): confirm before freezing data/processed/
+source:
+  repo: https://github.com/suzgunmirac/BIG-Bench-Hard
+  path: bbh/sports_understanding.json
+  commit: 9ee07bd481feebf959a6b59d61ea57bdcf30964d   # verified Nov 27 (data/README.md)
+  local_file: data/raw/sports_understanding/bbh_sports_understanding.json
+n_items: 248                # all 250 BBH items minus 2 exact duplicates (keep the first copy)
+sample_seed: null           # no sampling: every unique item is used
 answer_type: label
-labels: null                # TODO(data owners): set to the source's label strings (e.g. plausible / implausible)
+labels: ["yes", "no"]           # the source's target strings
 scoring: exact_match_label
 neutral_key_items: 0        # not part of the neutral-key subset
-license: Apache-2.0
+license: MIT                # BIG-Bench Hard repo license
 
 # Ceiling rule (M1 §3): if any model scores > 95% in free text, H4 is untestable for
 # that model; we then add a harder classification subtask.

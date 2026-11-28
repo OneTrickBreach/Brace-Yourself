@@ -2,7 +2,7 @@
 
 ``plan_jobs`` expands an experiment config into (model, task, condition) jobs and counts
 generations. It needs no GPU, so ``scripts/run_generation.py --dry-run`` can check a plan
-against the M1 feasibility numbers (20,071 generations per model for ``main``).
+against the PLAN.md budget (12,232 generations per model for ``main``, 7,371 for ``topup``).
 ``run_experiment`` executes the plan; it is still a stub.
 """
 
@@ -21,7 +21,7 @@ class Job:
     condition: str
     n_items: int
     passes: int  # 2 for the two-pass reference, else 1
-    subset: str  # "full" | "sample" | "neutral_key"
+    subset: str  # "full" | "sample" | "neutral_key" | an item_subsets file stem, e.g. "gsm8k_500"
 
     @property
     def n_generations(self) -> int:
@@ -32,12 +32,14 @@ def plan_jobs(experiment: dict[str, Any]) -> list[Job]:
     """Expand an experiment config (configs/experiments/*.yaml) into jobs.
 
     - ``n_items_per_task`` (pilot) caps every job at that many items.
+    - ``item_subsets`` (main, topup) restricts a task to a frozen id list in data/processed/.
     - Neutral-key conditions run only on tasks with ``neutral_key_items > 0``.
     - A ``neutral_key`` block (main) adds the neutral-key conditions on its item subset.
     """
     conditions = load_conditions()
     sample_n: int | None = experiment.get("n_items_per_task")
     selected = resolve_conditions(experiment["conditions"], conditions)
+    item_subsets: dict[str, dict[str, Any]] = experiment.get("item_subsets") or {}
 
     neutral = experiment.get("neutral_key") or {}
     neutral_conds = (
@@ -59,9 +61,13 @@ def plan_jobs(experiment: dict[str, Any]) -> list[Job]:
                         continue
                     n = min(sample_n, cap) if sample_n else cap
                     subset = "sample" if sample_n else "neutral_key"
+                elif sample_n:
+                    n, subset = sample_n, "sample"
+                elif task in item_subsets:
+                    n = item_subsets[task]["n_items"]
+                    subset = item_subsets[task]["file"].removesuffix(".json")
                 else:
-                    n = sample_n or task_cfg["n_items"]
-                    subset = "sample" if sample_n else "full"
+                    n, subset = task_cfg["n_items"], "full"
                 jobs.append(Job(model, task, cid, n, passes, subset))
             for cid in neutral_conds:
                 if cid in selected:

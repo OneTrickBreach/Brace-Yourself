@@ -1,0 +1,2 @@
+{"id": "last_letter-0000", "task": "last_letter", "question": "Take the last letters of each word in \"Elon Musk\" and concatenate them.", "gold": "nk", "meta": {"fake": true}}
+{"id": "last_letter-0001", "task": "last_letter", "question": "Take the last letters of each word in \"Larry Page\" and concatenate them.", "gold": "ye", "meta": {"fake": true}}
