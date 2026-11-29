@@ -1,9 +1,9 @@
 # Brace Yourself — prompt templates
 # Freeze after pilot; bump version for later changes.
-version: 0
+version: 1
 
 system: >
-  You are a careful assistant solving evaluation questions.
+  You are a careful assistant solving the given task.
   Follow the requested output format and provide your best answer.
 
 task_instructions:
@@ -36,13 +36,13 @@ format_blocks:
     Return one JSON object with exactly two fields in this order:
     "reasoning" then "answer".
     Put your explanation in "reasoning" and your final answer in "answer".
-    Both values must be strings. Do not include text outside the JSON object.
+    Follow the required data types for each field. Do not include text outside the JSON object.
 
   prompted_ar: &json_ar >
     Return one JSON object with exactly two fields in this order:
     "answer" then "reasoning".
     Put your final answer in "answer" and your explanation in "reasoning".
-    Both values must be strings. Do not include text outside the JSON object.
+    Follow the required data types for each field. Do not include text outside the JSON object.
 
   enforced_ra: *json_ra
   enforced_ar: *json_ar
@@ -69,7 +69,7 @@ two_pass:
     Explain your reasoning and then provide your final answer
     in plain text. Do not use JSON.
 
-  pass2: >
+  pass2: |
     Convert the previous response into one JSON object containing
     only the string field "answer".
     Preserve the final answer without changing or recomputing it.

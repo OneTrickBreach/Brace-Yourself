@@ -64,3 +64,59 @@ def test_two_pass_followup():
     assert messages
     assert "2 + 3 = 5" in messages[-1]["content"]
     assert '"answer"' in messages[-1]["content"]
+
+
+
+def test_conditions_differ_only_in_format_block():
+    """All conditions must share identical base instructions."""
+    templates = load_prompt_templates()
+
+    tasks = ["gsm8k", "last_letter", "sports_understanding"]
+
+    conditions = [
+        "free_ra",
+        "free_ar",
+        "prompted_ra",
+        "prompted_ar",
+        "enforced_ra",
+        "enforced_ar",
+        "answer_only",
+        "enforced_ra_neutral",
+        "enforced_ar_neutral",
+    ]
+
+    for task in tasks:
+        item = Item(
+            id=f"{task}-test",
+            task=task,
+            question="Test question?",
+            gold="TEST_GOLD",
+        )
+
+        base_messages = render_messages(
+            item, conditions[0], templates
+        )
+        base_system = base_messages[0]["content"]
+        base_user = base_messages[-1]["content"]
+
+        for condition in conditions:
+            messages = render_messages(item, condition, templates)
+
+            assert messages[0]["content"] == base_system
+
+            format_block = templates["format_blocks"][condition].strip()
+            assert messages[-1]["content"].endswith(format_block)
+
+            common_content = messages[-1]["content"][
+                : -len(format_block)
+            ].strip()
+
+            expected_common = base_user[
+                : -len(
+                    templates["format_blocks"][conditions[0]].strip()
+                )
+            ].strip()
+
+            assert common_content == expected_common
+            assert item.gold not in str(messages)
+
