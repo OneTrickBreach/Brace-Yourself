@@ -13,11 +13,13 @@ from brace.config import (
     load_prompt_templates,
     load_schema,
     load_task_config,
+    schema_answer_key,
 )
 
 CONDITIONS = load_conditions()
 SCHEMA_NAMES = sorted(p.stem for p in (CONFIG_DIR / "schemas").glob("*.json"))
 GROUPS = {"core", "control", "reference", "neutral_key"}
+TASKS = ("gsm8k", "last_letter", "sports_understanding")
 
 
 def _json_specs():
@@ -112,3 +114,18 @@ def test_item_subset_sizes_add_up():
 def test_sports_labels_are_strings():
     """Bare yes/no in YAML would load as booleans."""
     assert load_task_config("sports_understanding")["labels"] == ["yes", "no"]
+
+
+@pytest.mark.parametrize("name", SCHEMA_NAMES)
+def test_every_schema_has_exactly_one_answer_key(name):
+    assert schema_answer_key(name) in load_schema(name)["properties"]
+
+
+@pytest.mark.parametrize("task", TASKS)
+def test_json_answer_types_give_valid_schemas(task):
+    types = load_task_config(task)["json_answer_types"]
+    assert "string" in types and set(types) <= {"string", "number"}
+    for name in SCHEMA_NAMES:
+        schema = load_schema(name, task)
+        Draft202012Validator.check_schema(schema)
+        assert list(schema["properties"]) == list(load_schema(name)["properties"])  # order kept

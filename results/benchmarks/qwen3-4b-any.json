@@ -3,7 +3,7 @@
   "whitespace": "any",
   "n_items": 128,
   "placeholder_prompts": true,
-  "measured_at": "2026-11-29T20:03:47+00:00",
+  "measured_at": "2026-11-29T22:31:09+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -29,46 +29,54 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 33.64,
-      "gens_per_s": 3.804,
-      "output_tokens_per_s": 880.5,
-      "mean_output_tokens": 231.4,
+      "wall_s": 46.1,
+      "gens_per_s": 2.777,
+      "output_tokens_per_s": 651.4,
+      "mean_output_tokens": 234.6,
       "truncated_rate": 0.016,
       "max_ws_run": 6,
       "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.016,
+      "train_accuracy": 0.961
     },
     "enforced_ra": {
-      "wall_s": 36.74,
-      "gens_per_s": 3.483,
-      "output_tokens_per_s": 746.5,
-      "mean_output_tokens": 214.3,
-      "truncated_rate": 0.023,
-      "max_ws_run": 6196,
-      "ws_runaway_rate": 0.016,
-      "ws_runaway_truncated": 2,
-      "schema_valid_rate": 1.0,
-      "order_compliant_rate": 1.0,
-      "example": "{\n  \"reasoning\": \"Stella and Twinkle start filling the truck at a rate of 250 blocks per hour per person. Together, they fill at a rate of:\\n\\n250 blocks/hour/person × 2 people = 500 blocks/hour.\\n\\nThey work for 4 hours, so the number of blocks they fill in that time is:\\n\\n500 blocks/hour × 4 hour"
-    },
-    "enforced_ar": {
-      "wall_s": 77.26,
-      "gens_per_s": 1.657,
-      "output_tokens_per_s": 574.2,
-      "mean_output_tokens": 346.6,
-      "truncated_rate": 0.062,
+      "wall_s": 40.56,
+      "gens_per_s": 3.156,
+      "output_tokens_per_s": 631.1,
+      "mean_output_tokens": 199.9,
+      "truncated_rate": 0.008,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "example": "{\n  \"answer\": \"fmt\",\n  \"reasoning\": \"The truck has a capacity of 6000 stone blocks.\\n\\nStella and Twinkle each work at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours initially, so in that time they fill: 500 blocks/hour × 4 hours = 2000"
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.969,
+      "example": "{\n  \"reasoning\": \"Stella and Twinkle start filling the truck at a rate of 250 blocks per hour per person. Together, they fill at a rate of:\\n\\n250 blocks/hour/person × 2 people = 500 blocks/hour.\\n\\nThey work for 4 hours, so the number of blocks they fill in that time is:\\n\\n500 blocks/hour × 4 hour",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 149.98,
+      "gens_per_s": 0.853,
+      "output_tokens_per_s": 402.7,
+      "mean_output_tokens": 471.8,
+      "truncated_rate": 0.156,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.156,
+      "train_accuracy": 0.32,
+      "example": "{\n  \"answer\": 6,\n  \"reasoning\": \"Stella and Twinkle each fill blocks at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours at this rate: 500 blocks/hour × 4 hours = 2000 blocks filled in the first 4 hours.\\n\\nThe truck has a capacity of 600",
+      "malformed_example": null
     }
   },
-  "seconds_per_generation": 0.3845,
+  "seconds_per_generation": 0.6164,
   "projection_hours": {
-    "main": 1.31,
-    "topup": 0.79
+    "main": 2.09,
+    "topup": 1.26
   },
   "structured_outputs": {
     "backend": "xgrammar",

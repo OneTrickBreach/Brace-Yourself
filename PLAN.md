@@ -6,7 +6,7 @@ This is the working plan from now to the M3 report.
 - Everyone works in their own lane. The lanes meet only at the three files described in [Hand-offs](#hand-offs), so nobody waits on anybody.
 - Tick the boxes as you go. That's the whole tracking system.
 
-*Last updated: Nov 27, 2026*
+*Last updated: Nov 29, 2026*
 
 ---
 
@@ -23,6 +23,7 @@ These decisions are locked.
 | **H2** | The TOST (±2 pp) is run **per model, pooled across all 3 tasks**. Per task, the samples are too small for useful power: at 500 items the test passes at most ~28% of the time even when there's no real difference. |
 | **Scoring** | Every output falls into exactly one `bucket`, checked in this order: **`truncated` → `format_fail` → `wrong` → `correct`**. `format_fail` means invalid JSON or schema, or no `Answer:` marker in free text. This splits the format tax from the reasoning tax, which was the prof's point #2. |
 | **Parsing** | Strict parsing is primary: prose or a code fence around the JSON counts as a parse fail. A lenient re-score (strip fences, pull the answer out of broken JSON) is reported as a sensitivity check. |
+| **JSON answer type** | GSM8K: the JSON answer may be a string **or** a number (`"18"` or `18`). Last Letter and Sports: string only. The same in every model and condition, prompted and enforced. Agreed by Vivek and Ishan, Nov 29. Set by `json_answer_types` in `configs/tasks/`. |
 
 **Defaults.** Shout in the group before Dec 1 if you disagree. After that, these are frozen.
 - Answer-only uses enforced JSON.
@@ -37,9 +38,9 @@ These decisions are locked.
   - Current picks: Qwen capped at 8, Phi compact. Gemma and Llama get measured the same way.
   - Run `python scripts/benchmark.py --whitespace-table` to see the evidence. The sensitivity itself is a finding for the paper.
 
-**Open: decide by Dec 1.** On the GPU test, Qwen in prompted JSON wrote the GSM8K answer as a JSON *number* (`"answer": 15`) every time. Our schemas require a *string*, so strict scoring would count all of these as `format_fail`, and the prompted-JSON "format tax" would mostly measure number vs string.
-- Option A, *recommended*: let `answer` be a string **or** a number in all schemas, the same for prompted and enforced.
-- Option B: keep string-only and say so plainly in the prompt (Vivek's wording), accepting that type slips count as format failures. The lenient score still recovers them.
+**How the answer type is applied.** Always load a schema with its task: `load_schema(name, task)`. That's true for the engine's constraint, for the schema text shown in prompts, and for scoring. The answer field then gets the task's type, so all three agree. A JSON number has to be turned into a string before normalising (for example `str(18)`). Two GSM8K fixtures now have numeric answers to check this.
+
+Why it matters: on the GPU test, models wrote GSM8K answers as JSON numbers. A string-only grammar pushed them into junk such as `{"answer": "fmt", ...}`. That's valid JSON with no answer, so it's neither a parse failure nor a wrong answer.
 
 ## Budget
 

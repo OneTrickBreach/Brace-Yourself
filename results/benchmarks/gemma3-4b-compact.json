@@ -1,0 +1,90 @@
+{
+  "model": "gemma3-4b",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T22:59:39+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "google/gemma-3-4b-it",
+    "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "revision_resolved": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 4096,
+      "limit_mm_per_prompt": {
+        "image": 0
+      },
+      "kv_cache_memory_bytes": 1073741824
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 50.25,
+      "gens_per_s": 2.547,
+      "output_tokens_per_s": 781.3,
+      "mean_output_tokens": 306.7,
+      "truncated_rate": 0.023,
+      "max_ws_run": 5,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.023,
+      "train_accuracy": 0.883
+    },
+    "enforced_ra": {
+      "wall_s": 41.79,
+      "gens_per_s": 3.063,
+      "output_tokens_per_s": 658.5,
+      "mean_output_tokens": 215.0,
+      "truncated_rate": 0.031,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.039,
+      "train_accuracy": 0.875,
+      "example": "{\"reasoning\":\"First, let's calculate how many blocks Stella and Twinkle fill in four hours. Each person fills 250 blocks per hour, so in four hours, each person fills 250 * 4 = 1000 blocks. Together, Stella and Twinkle fill 1000 * 2 = 2000 blocks in four hours. The truck has a capacity of 6000 block",
+      "malformed_example": "{\"reasoning\":\"Let's break down Jasmine's schedule:\\n1. **Commute home:** 30 minutes\\n2. **Grocery shopping:** 30 minutes\\n3. **Dry cleaning:** 10 minutes\\n4. **Dog grooming:** 20 minutes\\n5. **Cooking dinner:** 90 minutes\\n\\nTotal travel and errand time: 30 + 30 + 10 + 20 = 90 minutes\\n\\nTotal time "
+    },
+    "enforced_ar": {
+      "wall_s": 114.26,
+      "gens_per_s": 1.12,
+      "output_tokens_per_s": 526.0,
+      "mean_output_tokens": 469.5,
+      "truncated_rate": 0.281,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.281,
+      "train_accuracy": 0.062,
+      "example": "{\"answer\":12,\"reasoning\":\"\"}",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.5373,
+  "projection_hours": {
+    "main": 1.83,
+    "topup": 1.1
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

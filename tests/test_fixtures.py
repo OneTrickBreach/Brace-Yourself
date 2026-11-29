@@ -72,7 +72,7 @@ def test_fixture_json_agrees_with_validity_checker():
         spec = _scored_spec(e["condition"])
         if "schema" not in spec or e["bucket"] == "truncated":
             continue
-        res = check_json_output(gens[_key(e)]["output"], load_schema(spec["schema"]))
+        res = check_json_output(gens[_key(e)]["output"], load_schema(spec["schema"], e["task"]))
         assert res.schema_valid == (e["bucket"] != "format_fail"), e["note"]
         if res.schema_valid:
             assert res.order_compliant == e["order_compliant"], e["note"]

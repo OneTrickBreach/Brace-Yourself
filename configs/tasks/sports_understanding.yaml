@@ -10,6 +10,7 @@ source:
 n_items: 248                # all 250 BBH items minus 2 exact duplicates (keep the first copy)
 sample_seed: null           # no sampling: every unique item is used
 answer_type: label
+json_answer_types: [string]   # string only (team decision, Nov 29)
 labels: ["yes", "no"]           # the source's target strings
 scoring: exact_match_label
 neutral_key_items: 0        # not part of the neutral-key subset

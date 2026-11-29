@@ -204,12 +204,12 @@ def test_whitespace_setting_resolves_per_model():
     phi = {"structured_outputs": {"disable_any_whitespace": True, "max_whitespace": None}}
     assert whitespace_variant(effective_structured(phi, exp)) == "compact"
     assert whitespace_variant(effective_structured({}, {})) == "any"
-    # the configs as committed: Phi compact, everyone else capped at 8
+    # the configs as committed (PLAN.md rule, results/benchmarks/)
     from brace.config import load_experiment, load_model_config
     main = load_experiment("main")
     got = {m: whitespace_variant(effective_structured(load_model_config(m), main))
            for m in main["models"]}
-    assert got == {"qwen3-4b": "ws8", "gemma3-4b": "ws8", "llama31-8b": "ws8",
+    assert got == {"qwen3-4b": "ws8", "gemma3-4b": "compact", "llama31-8b": "ws8",
                    "phi4-mini": "compact"}
 
 

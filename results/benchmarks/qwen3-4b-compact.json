@@ -3,7 +3,7 @@
   "whitespace": "compact",
   "n_items": 128,
   "placeholder_prompts": true,
-  "measured_at": "2026-11-29T20:06:45+00:00",
+  "measured_at": "2026-11-29T22:35:40+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -29,46 +29,54 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 32.83,
-      "gens_per_s": 3.899,
-      "output_tokens_per_s": 904.5,
-      "mean_output_tokens": 232.0,
+      "wall_s": 45.56,
+      "gens_per_s": 2.809,
+      "output_tokens_per_s": 659.1,
+      "mean_output_tokens": 234.6,
       "truncated_rate": 0.016,
       "max_ws_run": 6,
       "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.016,
+      "train_accuracy": 0.961
     },
     "enforced_ra": {
-      "wall_s": 31.84,
-      "gens_per_s": 4.02,
-      "output_tokens_per_s": 843.9,
-      "mean_output_tokens": 209.9,
-      "truncated_rate": 0.016,
+      "wall_s": 34.57,
+      "gens_per_s": 3.703,
+      "output_tokens_per_s": 744.2,
+      "mean_output_tokens": 201.0,
+      "truncated_rate": 0.008,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "example": "{\"reasoning\":\"We are given:\\n\\n- The truck has a capacity of 6000 stone blocks.\\n- Stella and Twinkle each fill at a rate of 250 blocks per hour.\\n- They work for 4 hours initially.\\n- Then, 6 other people join them, each working at the same rate (250 blocks per hour).\\n\\nStep 1: Calculate the rate "
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.969,
+      "example": "{\"reasoning\":\"We are given:\\n\\n- The truck has a capacity of 6000 stone blocks.\\n- Stella and Twinkle each fill at a rate of 250 blocks per hour.\\n- They work for 4 hours initially.\\n- Then, 6 other people join them, each working at the same rate (250 blocks per hour).\\n\\nStep 1: Calculate the rate ",
+      "malformed_example": null
     },
     "enforced_ar": {
-      "wall_s": 120.38,
-      "gens_per_s": 1.063,
-      "output_tokens_per_s": 516.9,
-      "mean_output_tokens": 486.1,
-      "truncated_rate": 0.227,
+      "wall_s": 146.54,
+      "gens_per_s": 0.874,
+      "output_tokens_per_s": 438.0,
+      "mean_output_tokens": 501.5,
+      "truncated_rate": 0.172,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "example": "{\"answer\":\"6\",\"reasoning\":\"The truck has a capacity of 6000 stone blocks.\\n\\nStella and Twinkle each work at a rate of 250 blocks per hour, so together they fill:\\n250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours at this rate:\\n4 hours × 500 blocks/hour = 2000 blocks filled in the first 4 h"
+      "malformed_rate": 0.18,
+      "train_accuracy": 0.156,
+      "example": "{\"answer\":6,\"reasoning\":\"Stella and Twinkle start filling the truck at a rate of 250 blocks per hour per person. So together, they fill:\\n\\n250 blocks/hour/person × 2 people = 500 blocks per hour.\\n\\nThey work for 4 hours, so in that time they fill:\\n\\n500 blocks/hour × 4 hours = 2000 blocks.\\n\\nThe",
+      "malformed_example": "{\"answer\":\"7:00\",\"reasoning\":\"Jasmine gets off work at 4:00 pm.\\n\\n- Commute home: 30 minutes → 4:00 + 30 minutes = 4:30 pm\\n- Grocery shopping: 30 minutes → 4:30 + 30 = 5:00 pm\\n- Pick up dry cleaning: 10 minutes → 5:00 + 10 = 5:10 pm\\n- Pick up dog from groomers: 20 minutes → 5:10 + 20 = 5:30 pm\\n"
     }
   },
-  "seconds_per_generation": 0.482,
+  "seconds_per_generation": 0.5901,
   "projection_hours": {
-    "main": 1.64,
-    "topup": 0.99
+    "main": 2.0,
+    "topup": 1.21
   },
   "structured_outputs": {
     "backend": "xgrammar",

@@ -1,0 +1,86 @@
+{
+  "model": "llama31-8b",
+  "whitespace": "ws8",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T22:53:10+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "dtype": "float16",
+    "quantization": "awq",
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": 8
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 16.6,
+      "gens_per_s": 7.709,
+      "output_tokens_per_s": 1458.2,
+      "mean_output_tokens": 189.2,
+      "truncated_rate": 0.0,
+      "max_ws_run": 5,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.93
+    },
+    "enforced_ra": {
+      "wall_s": 17.08,
+      "gens_per_s": 7.494,
+      "output_tokens_per_s": 1215.4,
+      "mean_output_tokens": 162.2,
+      "truncated_rate": 0.0,
+      "max_ws_run": 4,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.844,
+      "example": "{\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of the truck is 60",
+      "malformed_example": "{\n  \"reasoning\": \"To find the number of weasels and rabbits left after 3 weeks, we need to calculate the total number of weasels and rabbits caught by the foxes in 3 weeks. Each fox catches an average of 4 weasels and 2 rabbits per week. Since there are 3 foxes, the total number of weasels caught pe"
+    },
+    "enforced_ar": {
+      "wall_s": 81.45,
+      "gens_per_s": 1.572,
+      "output_tokens_per_s": 1140.0,
+      "mean_output_tokens": 725.4,
+      "truncated_rate": 0.633,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.633,
+      "train_accuracy": 0.125,
+      "example": "{\n  \"answer\": 8,\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of ",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.2998,
+  "projection_hours": {
+    "main": 1.02,
+    "topup": 0.61
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": 8
+  }
+}

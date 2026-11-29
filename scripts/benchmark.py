@@ -13,13 +13,17 @@ one batch each. Reports:
   (schema-valid and order rates are over outputs that were not truncated)
 - truncation at the token cap, and runaway whitespace: the longest whitespace run anywhere
   in an output (a run over 50 characters counts as runaway)
+- malformed outputs: truncated, schema-invalid, or an answer field that is not a plain number
+  (valid JSON can still be junk, e.g. ``{"answer": "fmt", ...}``: grammar and model disagree)
+- accuracy on these *train* items, for information only (not used by the selection rule)
 
 Whitespace setting for enforced JSON (``--whitespace``): ``any`` = vLLM default (free
 whitespace between tokens), ``compact`` = none, ``<N>`` = each run capped at N characters.
 Default: the model's configured setting. Selection rule (PLAN.md): per model, the setting
-with the lowest enforced truncation on this benchmark, decided before the Dec 1 freeze.
+with the lowest malformed rate (enforced R→A and A→R averaged), fixed at the Dec 1 freeze.
 
 Results: results/benchmarks/<model>-<setting>.json (committed: they back the decisions).
+Per-item outputs: results/benchmarks/outputs/ (gitignored; for inspection).
 --placeholder-prompts uses a minimal built-in prompt: numbers are approximate and never
 results. GSM8K has the longest outputs of the three tasks, so projections are conservative.
 """
@@ -48,13 +52,43 @@ from brace.data.tasks import Item, draw_subset, gsm8k_gold
 from brace.generation.engine import effective_structured, whitespace_variant
 from brace.generation.runner import plan_jobs
 from brace.scoring.validity import check_json_output
-from brace.utils.io import write_json
+from brace.utils.io import write_json, write_jsonl
 
 BENCH_DIR = RESULTS_DIR / "benchmarks"
 CONDITIONS = {"free_ra": None, "enforced_ra": "reasoning_answer",
               "enforced_ar": "answer_reasoning"}
 GATE_DATE = date(2026, 12, 8)
 RUNAWAY_WS = 50  # a whitespace run longer than this is runaway, not formatting
+NUMBER = re.compile(r"^\s*\$?\s*(-?[\d,]*\.?\d+)\s*$")
+FREE_ANSWER = re.compile(r"Answer:\s*\$?\s*(-?[\d,]*\.?\d+)")
+
+
+def answer_value(output: str, json_output: bool) -> str | None:
+    """The GSM8K answer as a plain number string, or None if the output has no clean one.
+
+    JSON: the ``answer`` field, either a JSON number or a string holding only a number
+    ($ and thousands commas allowed). Free text: the number after the last ``Answer:``.
+    A benchmark sanity check only; the experiment's extractor is lane C's.
+    """
+    if not json_output:
+        hits = FREE_ANSWER.findall(output)
+        return hits[-1].replace(",", "") if hits else None
+    try:
+        obj = json.loads(output)
+    except json.JSONDecodeError:
+        return None
+    value = obj.get("answer") if isinstance(obj, dict) else None
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    match = NUMBER.match(str(value))
+    return match.group(1).replace(",", "") if match else None
+
+
+def same_number(value: str | None, gold: str) -> bool:
+    try:
+        return value is not None and abs(float(value) - float(gold)) < 1e-6
+    except ValueError:
+        return False
 
 
 def gsm8k_train_items(n: int, seed: int = 6180) -> list[Item]:
@@ -119,9 +153,10 @@ def benchmark(model: str, n: int, placeholder: bool, whitespace: dict | None) ->
                     "placeholder_prompts": placeholder,
                     "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     "decoding": exp["decoding"], "engine": engine.info(), "conditions": {}}
+    outputs: list[dict] = []
     try:
         for cond, schema_name in CONDITIONS.items():
-            schema = load_schema(schema_name) if schema_name else None
+            schema = load_schema(schema_name, "gsm8k") if schema_name else None
             msgs = [placeholder_messages(i, cond) if placeholder
                     else prompts.render_messages(i, cond, templates) for i in items]
             start = time.perf_counter()
@@ -141,16 +176,33 @@ def benchmark(model: str, n: int, placeholder: bool, whitespace: dict | None) ->
                 "ws_runaway_rate": round(len(runaway) / len(results), 3),
                 "ws_runaway_truncated": sum(r.finish_reason == "length" for r in runaway),
             }
+            values = [None if r.finish_reason == "length"
+                      else answer_value(r.output, schema is not None) for r in results]
+            ok = [v is not None for v in values]
             if schema is not None:
-                checks = [check_json_output(r.output, schema) for r in results
+                full = [check_json_output(r.output, schema) for r in results]
+                checks = [c for c, r in zip(full, results, strict=True)
                           if r.finish_reason != "length"]
                 row["schema_valid_rate"] = round(sum(c.schema_valid for c in checks)
                                                  / max(len(checks), 1), 3)
                 row["order_compliant_rate"] = round(sum(c.order_compliant for c in checks)
                                                     / max(len(checks), 1), 3)
+                ok = [o and c.schema_valid for o, c in zip(ok, full, strict=True)]
+            row["malformed_rate"] = round(1 - sum(ok) / len(results), 3)
+            row["train_accuracy"] = round(sum(
+                same_number(v, it.gold) for v, it in zip(values, items, strict=True))
+                / len(results), 3)
+            if schema is not None:
                 row["example"] = results[0].output[:300]
+                bad = [r.output for r, o in zip(results, ok, strict=True)
+                       if not o and r.finish_reason != "length"]
+                row["malformed_example"] = bad[0][:300] if bad else None
+            outputs += [{"item_id": it.id, "condition": cond, "gold": it.gold, "answer": v,
+                         "finish_reason": r.finish_reason, "n_output_tokens": r.n_output_tokens,
+                         "output": r.output}
+                        for it, r, v in zip(items, results, values, strict=True)]
             report["conditions"][cond] = row
-            shown = {k: v for k, v in row.items() if k != "example"}
+            shown = {k: v for k, v in row.items() if not k.endswith("example")}
             print(f"{model} {variant:8} {cond:12} {json.dumps(shown)}", flush=True)
     finally:
         engine.close()
@@ -162,6 +214,7 @@ def benchmark(model: str, n: int, placeholder: bool, whitespace: dict | None) ->
     report["structured_outputs"] = structured
     BENCH_DIR.mkdir(parents=True, exist_ok=True)
     write_json(BENCH_DIR / f"{model}-{variant}.json", report)
+    write_jsonl(BENCH_DIR / "outputs" / f"{model}-{variant}.jsonl", outputs)
     hours = report["projection_hours"]
     print(f"\n{model} [{variant}]: {s_per_gen:.3f} s/generation → main ≈ {hours['main']} h, "
           f"topup ≈ {hours['topup']} h")
@@ -180,19 +233,27 @@ def _configured_variant(model: str) -> str:
 
 
 def whitespace_table() -> None:
-    """Every measured setting per model, and the rule's pick (lowest enforced truncation)."""
+    """Every measured setting per model, and the rule's pick (lowest malformed rate, enforced
+    R→A and A→R averaged). Truncation and train accuracy are shown for information."""
+    enforced = ("enforced_ra", "enforced_ar")
     for m in load_experiment("main")["models"]:
-        runs = {json.loads(p.read_text(encoding="utf-8"))["whitespace"]:
-                json.loads(p.read_text(encoding="utf-8"))
-                for p in sorted(BENCH_DIR.glob(f"{m}-*.json"))}
+        runs = {r["whitespace"]: r for r in (json.loads(p.read_text(encoding="utf-8"))
+                                             for p in sorted(BENCH_DIR.glob(f"{m}-*.json")))}
         if not runs:
             print(f"{m:12} not measured")
             continue
+        if any("malformed_rate" not in r["conditions"]["enforced_ra"] for r in runs.values()):
+            print(f"{m:12} has runs from before the malformed metric: re-run its benchmarks\n")
+            continue
         scores = {}
         for v, r in runs.items():
-            ra, ar = (r["conditions"][c]["truncated_rate"] for c in ("enforced_ra", "enforced_ar"))
-            scores[v] = (ra + ar) / 2
-            print(f"{m:12} {v:8} enforced truncated: R→A {ra:6.1%}  A→R {ar:6.1%}")
+            c = r["conditions"]
+            bad, trunc, acc = ([c[k][f] for k in enforced]
+                               for f in ("malformed_rate", "truncated_rate", "train_accuracy"))
+            scores[v] = sum(bad) / 2
+            print(f"{m:12} {v:8} malformed R→A {bad[0]:6.1%} A→R {bad[1]:6.1%} | truncated "
+                  f"{trunc[0]:6.1%} {trunc[1]:6.1%} | train acc {acc[0]:6.1%} {acc[1]:6.1%} "
+                  f"(free R→A {c['free_ra']['train_accuracy']:.1%})")
         pick = min(scores, key=scores.get)
         print(f"{m:12} → rule picks {pick!r}; configured: {_configured_variant(m)!r}\n")
 

@@ -89,7 +89,7 @@ cd Brace-Yourself
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"        # core + tests
 pip install -e ".[gen]"        # + vLLM (Linux/WSL2 + CUDA only)
-cp .env.example .env           # add HF_TOKEN (Gemma and Llama are gated)
+cp .env.example .env           # add HF_TOKEN (Gemma is gated)
 pytest                         # all green = configs are consistent
 ```
 

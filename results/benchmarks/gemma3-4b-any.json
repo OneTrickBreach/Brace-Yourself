@@ -1,0 +1,90 @@
+{
+  "model": "gemma3-4b",
+  "whitespace": "any",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T22:55:46+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "google/gemma-3-4b-it",
+    "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "revision_resolved": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 4096,
+      "limit_mm_per_prompt": {
+        "image": 0
+      },
+      "kv_cache_memory_bytes": 1073741824
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 51.13,
+      "gens_per_s": 2.503,
+      "output_tokens_per_s": 767.8,
+      "mean_output_tokens": 306.7,
+      "truncated_rate": 0.023,
+      "max_ws_run": 5,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.023,
+      "train_accuracy": 0.883
+    },
+    "enforced_ra": {
+      "wall_s": 39.56,
+      "gens_per_s": 3.236,
+      "output_tokens_per_s": 695.4,
+      "mean_output_tokens": 214.9,
+      "truncated_rate": 0.023,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.039,
+      "train_accuracy": 0.859,
+      "example": "{\"reasoning\": \"First, let's calculate how many blocks Stella and Twinkle fill in four hours. Each person fills 250 blocks per hour, so together they fill 2 * 250 = 500 blocks per hour. In four hours, they fill 500 * 4 = 2000 blocks. The truck has a capacity of 6000 blocks, so they need to fill 6000 ",
+      "malformed_example": "{\"reasoning\": \"Let's first calculate the total number of weasels and rabbits initially. There are 100 weasels and 50 rabbits. \\n\\nEach fox catches 4 weasels per week and 2 rabbits per week. Since there are 3 foxes, the total number of weasels caught per week is 3 foxes * 4 weasels/fox = 12 weasels. "
+    },
+    "enforced_ar": {
+      "wall_s": 99.56,
+      "gens_per_s": 1.286,
+      "output_tokens_per_s": 584.0,
+      "mean_output_tokens": 454.2,
+      "truncated_rate": 0.203,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.203,
+      "train_accuracy": 0.117,
+      "example": "{\"answer\": 8, \"reasoning\": \"First, let's calculate how many blocks Stella and Twinkle fill in four hours. Each person fills 250 blocks per hour, so together they fill 2 * 250 = 500 blocks per hour. In four hours, they fill 500 * 4 = 2000 blocks. The truck has a capacity of 6000 blocks, so they need ",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.4954,
+  "projection_hours": {
+    "main": 1.68,
+    "topup": 1.01
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": null
+  }
+}

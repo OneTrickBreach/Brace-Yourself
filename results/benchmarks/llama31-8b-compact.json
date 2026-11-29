@@ -1,0 +1,86 @@
+{
+  "model": "llama31-8b",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T22:50:46+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "dtype": "float16",
+    "quantization": "awq",
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 15.37,
+      "gens_per_s": 8.329,
+      "output_tokens_per_s": 1578.8,
+      "mean_output_tokens": 189.6,
+      "truncated_rate": 0.0,
+      "max_ws_run": 5,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.93
+    },
+    "enforced_ra": {
+      "wall_s": 7.85,
+      "gens_per_s": 16.314,
+      "output_tokens_per_s": 696.3,
+      "mean_output_tokens": 42.7,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.047,
+      "train_accuracy": 0.219,
+      "example": "{\"reasoning\":\":[\",\"answer\":6.0}",
+      "malformed_example": "{\"reasoning\":\":[\",\"answer\":\",\"}"
+    },
+    "enforced_ar": {
+      "wall_s": 83.25,
+      "gens_per_s": 1.538,
+      "output_tokens_per_s": 1208.4,
+      "mean_output_tokens": 785.9,
+      "truncated_rate": 0.703,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.703,
+      "train_accuracy": 0.008,
+      "example": "{\"answer\":7.2,\"reasoning\":\"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of the tr",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.2772,
+  "projection_hours": {
+    "main": 0.94,
+    "topup": 0.57
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

@@ -38,10 +38,30 @@ def load_conditions() -> dict[str, dict[str, Any]]:
     return load_yaml(CONFIG_DIR / "conditions.yaml")["conditions"]
 
 
-def load_schema(name: str) -> dict[str, Any]:
-    """Load a JSON Schema. ``json`` preserves key order, which here is the generation order."""
+def load_schema(name: str, task: str | None = None) -> dict[str, Any]:
+    """Load a JSON Schema. ``json`` preserves key order, which here is the generation order.
+
+    Pass ``task`` wherever a schema meets real items: generation (the enforced constraint),
+    prompts (the schema shown to the model) and scoring (validation). The answer field then
+    takes the task's ``json_answer_types`` from configs/tasks/ (GSM8K: string or number;
+    Last Letter and Sports: string only; decided Nov 29), so all three always agree.
+    """
     with open(CONFIG_DIR / "schemas" / f"{name}.json", encoding="utf-8") as f:
-        return json.load(f)
+        schema = json.load(f)
+    if task is not None:
+        types = load_task_config(task).get("json_answer_types") or ["string"]
+        schema["properties"][schema_answer_key(name)]["type"] = (
+            types[0] if len(types) == 1 else list(types))
+    return schema
+
+
+def schema_answer_key(name: str) -> str:
+    """The property of schema ``name`` holding the answer (``keys.answer``, conditions.yaml)."""
+    keys = {s["keys"]["answer"] for spec in load_conditions().values()
+            for s in (spec, spec.get("pass2") or {}) if s.get("schema") == name}
+    if len(keys) != 1:
+        raise KeyError(f"schema {name!r}: answer key is {sorted(keys) or 'not defined'}")
+    return keys.pop()
 
 
 def load_experiment(name_or_path: str | Path) -> dict[str, Any]:

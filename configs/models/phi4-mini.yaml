@@ -1,7 +1,7 @@
 # Phi-4-mini-instruct (3.8B).
 name: phi4-mini
 hf_id: microsoft/Phi-4-mini-instruct
-revision: null              # TODO(pilot): pin the exact commit hash
+revision: cfbefacb99257ffa30c83adab238a50856ac3083  # pinned Nov 29: the build benchmarked
 dtype: bfloat16
 quantization: null
 max_model_len: 4096

@@ -51,3 +51,21 @@ def test_duplicate_keys_flagged():
 
 def test_non_object_json_rejected():
     assert not check_json_output('["reasoning", "answer"]', RA).parsed_ok
+
+
+def test_answer_type_follows_the_task():
+    """GSM8K accepts the answer as a JSON string or number; the other tasks string only."""
+    num, txt = '{"reasoning": "x", "answer": 18}', '{"reasoning": "x", "answer": "18"}'
+    gsm = load_schema("reasoning_answer", "gsm8k")
+    assert check_json_output(num, gsm).schema_valid and check_json_output(txt, gsm).schema_valid
+    assert check_json_output('{"reasoning": "x", "answer": 18.5}', gsm).schema_valid
+    assert not check_json_output('{"reasoning": "x", "answer": true}', gsm).schema_valid
+    for task in ("last_letter", "sports_understanding"):
+        schema = load_schema("reasoning_answer", task)
+        assert check_json_output(txt, schema).schema_valid
+        assert not check_json_output(num, schema).schema_valid, task
+    # neutral keys: the answer is field_b for R->A and field_a for A->R; reasoning stays a string
+    nra = load_schema("neutral_ra", "gsm8k")["properties"]
+    assert (nra["field_a"]["type"], nra["field_b"]["type"]) == ("string", ["string", "number"])
+    nar = load_schema("neutral_ar", "gsm8k")["properties"]
+    assert (nar["field_a"]["type"], nar["field_b"]["type"]) == (["string", "number"], "string")
