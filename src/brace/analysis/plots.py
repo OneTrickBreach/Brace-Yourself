@@ -10,7 +10,6 @@ import pandas as pd
 
 from brace.analysis.stats import wilson_ci
 
-
 CORE_CONDITIONS = [
     "free_ra", "free_ar",
     "prompted_ra", "prompted_ar",
