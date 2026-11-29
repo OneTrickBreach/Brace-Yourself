@@ -20,10 +20,3 @@ engine_kwargs:
   # log suggests, fits (it reported 1.28 GiB as the most that fits). Memory/throughput only.
   kv_cache_memory_bytes: 1073741824   # 1 GiB, ~0.3 GiB headroom for the Windows display
   max_num_seqs: 32                    # KV, not this, limits concurrency at 1 GiB
-
-# Enforced-JSON whitespace (PLAN.md rule: lowest mean enforced truncation on the benchmark).
-# Free whitespace collapses (R->A 96% / A->R 40% truncated, mostly runaway whitespace);
-# compact 3.9% / 13.3%; capped at 8 3.9% / 18.0% (results/benchmarks/gemma3-4b-*.json).
-structured_outputs:
-  disable_any_whitespace: true
-  max_whitespace: null

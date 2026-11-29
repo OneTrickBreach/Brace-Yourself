@@ -208,7 +208,7 @@ def resolve_revision(hf_id: str, revision: str | None) -> str | None:
 
 def effective_structured(model_cfg: dict[str, Any], experiment: dict[str, Any]) -> dict[str, Any]:
     """Structured-output settings: defaults < experiment ``structured_outputs`` < the model's
-    own ``structured_outputs`` (whitespace handling is chosen per model; see PLAN.md)."""
+    own ``structured_outputs``. No model overrides it now: one setting for all (PLAN.md)."""
     return {**DEFAULT_STRUCTURED, **(experiment.get("structured_outputs") or {}),
             **(model_cfg.get("structured_outputs") or {})}
 

@@ -31,6 +31,14 @@ def test_free_text_answer_is_the_last_answer_marker():
     assert benchmark.answer_value("Reasoning only", False) is None
 
 
+def test_canned_answers_are_flagged():
+    """Llama in compact JSON answered 374 or 486 for nearly every question: numeric, so not
+    malformed, but the top-answer share exposes it."""
+    assert benchmark.top_answer_share(["374", "374", "374.0", "486", None]) == 0.75
+    assert benchmark.top_answer_share(["1", "2", "3", "4"]) == 0.25
+    assert benchmark.top_answer_share([None, None]) == 0.0
+
+
 def test_same_number_and_whitespace_helpers():
     assert benchmark.same_number("18.0", "18") and not benchmark.same_number(None, "18")
     assert benchmark.longest_ws_run('{\n      "a": 1}') == 7

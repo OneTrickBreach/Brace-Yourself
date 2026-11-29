@@ -32,11 +32,11 @@ These decisions are locked.
 - The neutral-key subset is 300 items from inside GSM8K-500 plus 200 from Last Letter.
 - Every 300-item robustness check reuses those same 300 GSM8K items. The sampled-seed check uses temperature 0.7.
 - Prompt wording is drafted on GSM8K *train* items and made-up examples, never on test items. The pilot's test items are only for checking throughput, key order and the extractor, not for tuning wording.
-- **Enforced-JSON whitespace is set per model by a fixed rule:** the setting with the lowest enforced truncation on `scripts/benchmark.py` (GSM8K *train* items), fixed at the Dec 1 freeze.
-  - There are three settings: free whitespace, compact JSON, or each whitespace run capped at 8 characters.
-  - No single setting is fair to every model. Qwen degrades under compact JSON; Phi falls into runaway whitespace unless it's compact.
-  - Current picks: Qwen capped at 8, Phi compact. Gemma and Llama get measured the same way.
-  - Run `python scripts/benchmark.py --whitespace-table` to see the evidence. The sensitivity itself is a finding for the paper.
+- **Enforced-JSON whitespace is the same for every model.** Formatting whitespace is allowed, but each whitespace run is capped at 8 characters (`ws8`). This replaces the per-model rule from Nov 29: one setting removes a per-model confound.
+  - Once GSM8K answers could be numbers, free whitespace gave no runaway in any model, so the cap never binds on GSM8K and outputs match vLLM's default.
+  - The cap still guards the string-answer tasks against the runaway we saw when the grammar fought the model.
+  - Compact JSON hurt A→R accuracy in all four models. Llama, for example, wrote `374` as the answer to almost every question.
+  - `python scripts/benchmark.py --whitespace-table` shows the evidence (GSM8K *train* items). How much results depend on the whitespace setting is a finding for the paper.
 
 **How the answer type is applied.** Always load a schema with its task: `load_schema(name, task)`. That's true for the engine's constraint, for the schema text shown in prompts, and for scoring. The answer field then gets the task's type, so all three agree. A JSON number has to be turned into a string before normalising (for example `str(18)`). Two GSM8K fixtures now have numeric answers to check this.
 
@@ -76,15 +76,15 @@ Each lane lists what it needs to start. Everything it needs exists after Day 0 o
 | Owner | Task | Done when |
 |---|---|---|
 | **Pranav** | Last Letter: build 500 items (Wei et al. 2022 recipe or a published release; record which) in `build_last_letter` | `data/processed/last_letter.jsonl` has 500 items; `neutral_key_subset.json` builds |
-| **Vivek** | Sports: `build_sports_understanding` from `data/raw/sports_understanding/` (drop the 2 dups, gold = `yes`/`no`) | `data/processed/sports_understanding.jsonl` has 248 items |
+| **Vivek** | Sports: `build_sports_understanding` from `data/raw/sports_understanding/` (drop the 2 dups, gold = `yes`/`no`) | `data/processed/sports_understanding.jsonl` has 248 items. **Done Nov 29 (PR #3).** |
 
 `data/raw/` is gitignored, so put your raw file at the `local_file` path in your task's config. The pinned sources (HF revision or repo commit) are in `configs/tasks/` and [data/README.md](data/README.md). Run `python scripts/prepare_data.py --task <yours>` and commit the resulting `data/processed/` files.
 
 ### Lane B: generation harness (no data needed beyond `gsm8k.jsonl`)
 | Owner | Task | Done when |
 |---|---|---|
-| **Vivek** | `prompts.py` + wording in `prompts/templates.yaml`, for all conditions including two-pass. Runs on Windows, no GPU. | Every condition renders a sensible prompt for a GSM8K item; a unit test checks only the format block differs between conditions |
-| **Ishan** | `engine.py` (vLLM + structured outputs/XGrammar) + `runner.py` loop + `*.meta.json` sidecar. Runs in WSL2 on the GPU. | `run_generation.py --experiment pilot` runs end to end on Qwen and writes records in the [generations format](results/README.md). **Status (Nov 29):** built, and verified on the GPU with Qwen and stand-in prompts (all 10 conditions, two-pass, resume). Throughput is benchmarked. The real pilot runs as soon as `prompts.py` lands. |
+| **Vivek** | `prompts.py` + wording in `prompts/templates.yaml`, for all conditions including two-pass. Runs on Windows, no GPU. | Every condition renders a sensible prompt for a GSM8K item; a unit test checks only the format block differs between conditions. **Done Nov 29 (PR #3); follow-up wording PR #4 in review.** |
+| **Ishan** | `engine.py` (vLLM + structured outputs/XGrammar) + `runner.py` loop + `*.meta.json` sidecar. Runs in WSL2 on the GPU. | `run_generation.py --experiment pilot` runs end to end on Qwen and writes records in the [generations format](results/README.md). **Done Nov 29 (PR #2):** verified on the GPU (all 10 conditions, two-pass, resume). All 4 models are benchmarked with the real prompts. |
 
 The two halves meet at `brace.prompts.render_messages(item, condition, templates)` and `render_two_pass_followup(item, pass1_output, templates)`. Both signatures are already fixed in the scaffold (`src/brace/prompts.py`), so the halves can be built apart from day 1.
 
@@ -96,9 +96,9 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
 - [ ] **Pilot (Dec 1):** 155 generations per model. Check that keys come out in schema order, check throughput and VRAM, then apply the gate. `python scripts/benchmark.py --model <m>` measures each model; `--summary` gives the gate verdict.
-  - Placeholder-prompt estimate so far: about 6.3 GPU-hours for `main` and 10.2 with the top-up. Qwen and Phi are measured; Gemma and Llama are assumed at 2× the slowest measured model. That's comfortably inside Dec 8.
-  - Gemma and Llama are gated, so they need `HF_TOKEN` in `.env` and their licenses accepted on Hugging Face.
-  - Llama's 4-bit build is still to be chosen (`configs/models/llama31-8b.yaml`).
+  - Estimate from all 4 models with the real prompts (Nov 29): about 4.7 GPU-hours for `main` and 7.5 with the top-up. That's well inside Dec 8, so the gate should allow the top-up.
+  - Models are ready: the HF token works, Gemma is accessible, and Llama is pinned to HF's AWQ INT4 build. Gemma and Qwen use a fixed KV-cache size to fit on 12 GB.
+  - Re-run `scripts/benchmark.py` once the prompt wording is final (PR #4).
 - [ ] **Extractor check (Dec 1):** Pranav hand-checks 50 pilot outputs and reports the extractor's accuracy.
 - [ ] **Freeze prompts, extractor and scoring (Dec 1).** Nobody looks at main-run accuracy before this.
 - [ ] **Qwen + Gemma, full `main`** (Dec 1–3): 500-first, including neutral-key. Enough for M2.

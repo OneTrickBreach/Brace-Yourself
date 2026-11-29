@@ -2,8 +2,8 @@
   "model": "llama31-8b",
   "whitespace": "ws8",
   "n_items": 128,
-  "placeholder_prompts": true,
-  "measured_at": "2026-11-29T22:53:10+00:00",
+  "placeholder_prompts": false,
+  "measured_at": "2026-11-29T23:19:16+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -29,58 +29,62 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 16.6,
-      "gens_per_s": 7.709,
-      "output_tokens_per_s": 1458.2,
-      "mean_output_tokens": 189.2,
-      "truncated_rate": 0.0,
-      "max_ws_run": 5,
+      "wall_s": 23.61,
+      "gens_per_s": 5.421,
+      "output_tokens_per_s": 1219.9,
+      "mean_output_tokens": 225.0,
+      "truncated_rate": 0.023,
+      "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
-      "malformed_rate": 0.0,
-      "train_accuracy": 0.93
+      "malformed_rate": 0.047,
+      "train_accuracy": 0.82,
+      "top_answer_share": 0.041
     },
     "enforced_ra": {
-      "wall_s": 17.08,
-      "gens_per_s": 7.494,
-      "output_tokens_per_s": 1215.4,
-      "mean_output_tokens": 162.2,
+      "wall_s": 12.42,
+      "gens_per_s": 10.308,
+      "output_tokens_per_s": 1313.0,
+      "mean_output_tokens": 127.4,
       "truncated_rate": 0.0,
-      "max_ws_run": 4,
-      "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0,
-      "schema_valid_rate": 1.0,
-      "order_compliant_rate": 1.0,
-      "malformed_rate": 0.008,
-      "train_accuracy": 0.844,
-      "example": "{\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of the truck is 60",
-      "malformed_example": "{\n  \"reasoning\": \"To find the number of weasels and rabbits left after 3 weeks, we need to calculate the total number of weasels and rabbits caught by the foxes in 3 weeks. Each fox catches an average of 4 weasels and 2 rabbits per week. Since there are 3 foxes, the total number of weasels caught pe"
-    },
-    "enforced_ar": {
-      "wall_s": 81.45,
-      "gens_per_s": 1.572,
-      "output_tokens_per_s": 1140.0,
-      "mean_output_tokens": 725.4,
-      "truncated_rate": 0.633,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.633,
-      "train_accuracy": 0.125,
-      "example": "{\n  \"answer\": 8,\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of ",
-      "malformed_example": null
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.617,
+      "example": "{\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Then, we calculate the remaining blocks to be filled. After that, we divide the remaining blocks by the rate of 8 people to find the time it takes to fill the remaining blocks.\",\n  \"answer\": \"4\"\n",
+      "malformed_example": "{\n  \"reasoning\": \"Jasmine gets off of work at 4:00 pm. It will take her 30 minutes to commute home, so she will arrive home at 4:30 pm. Then, she will spend 30 minutes grocery shopping, so she will be done at 5:00 pm. After that, she will spend 10 minutes picking up the dry cleaning, so she will be ",
+      "top_answer_share": 0.039
+    },
+    "enforced_ar": {
+      "wall_s": 75.37,
+      "gens_per_s": 1.698,
+      "output_tokens_per_s": 1286.7,
+      "mean_output_tokens": 757.6,
+      "truncated_rate": 0.695,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.703,
+      "train_accuracy": 0.117,
+      "example": "{\n  \"answer\": \"8\",\n  \"reasoning\": \"Initially, Stella and Twinkle fill the truck at a rate of 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. The remaining capacity is 6000 - 2000 = 4000 blocks. With the help of 6 more people, the total rate becomes 500 + 6 * 250 = 2000 blocks per h",
+      "malformed_example": "{\n  \"answer\": \"6:30 pm\",\n  \"reasoning\": \"Jasmine gets off of work at 4:00 pm. Adding the 30 minutes commute home, she will arrive home at 4:30 pm. Adding the 30 minutes grocery shopping, she will be done at 5:00 pm. Adding the 10 minutes to pick up the dry cleaning, she will be done at 5:10 pm. Addi",
+      "top_answer_share": 0.053
     }
   },
-  "seconds_per_generation": 0.2998,
+  "seconds_per_generation": 0.2901,
   "projection_hours": {
-    "main": 1.02,
-    "topup": 0.61
+    "main": 0.99,
+    "topup": 0.59
   },
   "structured_outputs": {
     "backend": "xgrammar",
     "disable_any_whitespace": false,
     "max_whitespace": 8
-  }
+  },
+  "top_answer_share_backfilled": "computed from outputs/ of this same run (Nov 29)"
 }

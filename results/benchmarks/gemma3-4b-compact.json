@@ -2,8 +2,8 @@
   "model": "gemma3-4b",
   "whitespace": "compact",
   "n_items": 128,
-  "placeholder_prompts": true,
-  "measured_at": "2026-11-29T22:59:39+00:00",
+  "placeholder_prompts": false,
+  "measured_at": "2026-11-29T23:25:51+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -33,58 +33,62 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 50.25,
-      "gens_per_s": 2.547,
-      "output_tokens_per_s": 781.3,
-      "mean_output_tokens": 306.7,
+      "wall_s": 33.51,
+      "gens_per_s": 3.82,
+      "output_tokens_per_s": 878.8,
+      "mean_output_tokens": 230.0,
       "truncated_rate": 0.023,
-      "max_ws_run": 5,
-      "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0,
-      "malformed_rate": 0.023,
-      "train_accuracy": 0.883
-    },
-    "enforced_ra": {
-      "wall_s": 41.79,
-      "gens_per_s": 3.063,
-      "output_tokens_per_s": 658.5,
-      "mean_output_tokens": 215.0,
-      "truncated_rate": 0.031,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
-      "schema_valid_rate": 1.0,
-      "order_compliant_rate": 1.0,
-      "malformed_rate": 0.039,
-      "train_accuracy": 0.875,
-      "example": "{\"reasoning\":\"First, let's calculate how many blocks Stella and Twinkle fill in four hours. Each person fills 250 blocks per hour, so in four hours, each person fills 250 * 4 = 1000 blocks. Together, Stella and Twinkle fill 1000 * 2 = 2000 blocks in four hours. The truck has a capacity of 6000 block",
-      "malformed_example": "{\"reasoning\":\"Let's break down Jasmine's schedule:\\n1. **Commute home:** 30 minutes\\n2. **Grocery shopping:** 30 minutes\\n3. **Dry cleaning:** 10 minutes\\n4. **Dog grooming:** 20 minutes\\n5. **Cooking dinner:** 90 minutes\\n\\nTotal travel and errand time: 30 + 30 + 10 + 20 = 90 minutes\\n\\nTotal time "
+      "malformed_rate": 0.023,
+      "train_accuracy": 0.891,
+      "top_answer_share": 0.04
     },
-    "enforced_ar": {
-      "wall_s": 114.26,
-      "gens_per_s": 1.12,
-      "output_tokens_per_s": 526.0,
-      "mean_output_tokens": 469.5,
-      "truncated_rate": 0.281,
+    "enforced_ra": {
+      "wall_s": 37.4,
+      "gens_per_s": 3.422,
+      "output_tokens_per_s": 690.3,
+      "mean_output_tokens": 201.7,
+      "truncated_rate": 0.031,
       "max_ws_run": 2,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.281,
-      "train_accuracy": 0.062,
-      "example": "{\"answer\":12,\"reasoning\":\"\"}",
-      "malformed_example": null
+      "malformed_rate": 0.039,
+      "train_accuracy": 0.898,
+      "example": "{\"reasoning\":\"Let $R$ be the rate at which Stella and Twinkle fill the truck, which is 250 blocks per hour per person. They work together for 4 hours, so the number of blocks filled in those 4 hours is $4 \\times R \\times 2 = 4 \\times 250 \\times 2 = 2000$ blocks. After 4 hours, 6 more people join the",
+      "malformed_example": "{\"reasoning\":\"Let's calculate the total time Jasmine spends on her errands and cooking. She leaves work at 4:00 pm. The commute takes 30 minutes, so it's 4:30 pm. Then she spends 30 minutes grocery shopping, making it 5:00 pm. Next, she spends 10 minutes picking up dry cleaning, so it's 5:10 pm. Aft",
+      "top_answer_share": 0.041
+    },
+    "enforced_ar": {
+      "wall_s": 180.82,
+      "gens_per_s": 0.708,
+      "output_tokens_per_s": 491.9,
+      "mean_output_tokens": 694.9,
+      "truncated_rate": 0.5,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.5,
+      "train_accuracy": 0.016,
+      "example": "{\"answer\":16,\"reasoning\":\"Let the rate of filling the truck be $r = 250$ blocks per hour per person. Stella and Twinkle fill the truck at a rate of $2r = 2 \\times 250 = 500$ blocks per hour. They work for 4 hours, so they fill $500 \\times 4 = 2000$ blocks. Then 6 other people join, so the total numb",
+      "malformed_example": null,
+      "top_answer_share": 0.219
     }
   },
-  "seconds_per_generation": 0.5373,
+  "seconds_per_generation": 0.6555,
   "projection_hours": {
-    "main": 1.83,
-    "topup": 1.1
+    "main": 2.23,
+    "topup": 1.34
   },
   "structured_outputs": {
     "backend": "xgrammar",
     "disable_any_whitespace": true,
     "max_whitespace": null
-  }
+  },
+  "top_answer_share_backfilled": "computed from outputs/ of this same run (Nov 29)"
 }

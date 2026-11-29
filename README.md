@@ -95,7 +95,7 @@ pytest                         # all green = configs are consistent
 
 Under WSL2, keep the **HF cache** on the Linux filesystem (the default `~/.cache/huggingface` is fine), not under `/mnt/c` or `/mnt/d`: loading weights from there is much slower. Running the code itself from the Windows checkout (`/mnt/d/...`) with a Linux venv works fine.
 
-Before the main runs, measure each model with `python scripts/benchmark.py --model <name>` (throughput, key order, truncation, runaway whitespace). Then `--whitespace-table` picks each model's enforced-JSON whitespace setting and `--summary` gives the Dec 1 gate verdict (PLAN.md).
+Before the main runs, measure each model with `python scripts/benchmark.py --model <name>` (throughput, key order, truncation, runaway whitespace). Then `--whitespace-table` compares the enforced-JSON whitespace settings (one setting for all models, PLAN.md) and `--summary` gives the Dec 1 gate verdict.
 
 ## Pipeline
 

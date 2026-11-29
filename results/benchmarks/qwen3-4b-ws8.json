@@ -2,8 +2,8 @@
   "model": "qwen3-4b",
   "whitespace": "ws8",
   "n_items": 128,
-  "placeholder_prompts": true,
-  "measured_at": "2026-11-29T22:40:01+00:00",
+  "placeholder_prompts": false,
+  "measured_at": "2026-11-29T23:42:53+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -18,7 +18,8 @@
     "max_model_len": 4096,
     "engine_kwargs": {
       "max_num_seqs": 64,
-      "max_num_batched_tokens": 4096
+      "max_num_batched_tokens": 4096,
+      "kv_cache_memory_bytes": 1610612736
     },
     "structured_outputs": {
       "backend": "xgrammar",
@@ -29,22 +30,23 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 33.87,
-      "gens_per_s": 3.779,
-      "output_tokens_per_s": 869.2,
-      "mean_output_tokens": 230.0,
-      "truncated_rate": 0.016,
+      "wall_s": 27.59,
+      "gens_per_s": 4.639,
+      "output_tokens_per_s": 813.5,
+      "mean_output_tokens": 175.3,
+      "truncated_rate": 0.0,
       "max_ws_run": 6,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
-      "malformed_rate": 0.016,
-      "train_accuracy": 0.969
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.984,
+      "top_answer_share": 0.039
     },
     "enforced_ra": {
-      "wall_s": 31.15,
-      "gens_per_s": 4.109,
-      "output_tokens_per_s": 822.1,
-      "mean_output_tokens": 200.0,
+      "wall_s": 30.54,
+      "gens_per_s": 4.191,
+      "output_tokens_per_s": 733.7,
+      "mean_output_tokens": 175.1,
       "truncated_rate": 0.008,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
@@ -52,31 +54,33 @@
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
       "malformed_rate": 0.008,
-      "train_accuracy": 0.969,
-      "example": "{\n  \"reasoning\": \"Stella and Twinkle start filling the truck at a rate of 250 blocks per hour per person. So, together, they fill:\\n\\n250 blocks/hour/person × 2 people = 500 blocks per hour.\\n\\nThey work for 4 hours, so in that time they fill:\\n\\n500 blocks/hour × 4 hours = 2000 blocks.\\n\\nThe truck",
+      "train_accuracy": 0.953,
+      "top_answer_share": 0.039,
+      "example": "{\"reasoning\": \"Stella and Twinkle each fill blocks at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours initially, so in that time they fill: 500 blocks/hour × 4 hours = 2000 blocks.\\n\\nThe truck has a capacity of 6000 blocks, so the remai",
       "malformed_example": null
     },
     "enforced_ar": {
-      "wall_s": 121.25,
-      "gens_per_s": 1.056,
-      "output_tokens_per_s": 490.8,
-      "mean_output_tokens": 464.9,
-      "truncated_rate": 0.195,
-      "max_ws_run": 3,
+      "wall_s": 74.94,
+      "gens_per_s": 1.708,
+      "output_tokens_per_s": 673.1,
+      "mean_output_tokens": 394.1,
+      "truncated_rate": 0.18,
+      "max_ws_run": 1,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.195,
-      "train_accuracy": 0.328,
-      "example": "{\n  \"answer\": 6,\n  \"reasoning\": \"Stella and Twinkle each fill blocks at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours at this rate: 500 blocks/hour × 4 hours = 2000 blocks filled in the first 4 hours.\\n\\nThe truck has a capacity of 600",
+      "malformed_rate": 0.18,
+      "train_accuracy": 0.367,
+      "top_answer_share": 0.067,
+      "example": "{\"answer\": \"6\", \"reasoning\": \"Stella and Twinkle each fill at a rate of 250 blocks per hour, so together they fill 250 * 2 = 500 blocks per hour. They work for 4 hours, so in that time they fill 500 * 4 = 2000 blocks. The truck has a capacity of 6000 blocks, so remaining blocks to fill are 6000 - 20",
       "malformed_example": null
     }
   },
-  "seconds_per_generation": 0.485,
+  "seconds_per_generation": 0.3466,
   "projection_hours": {
-    "main": 1.65,
-    "topup": 0.99
+    "main": 1.18,
+    "topup": 0.71
   },
   "structured_outputs": {
     "backend": "xgrammar",

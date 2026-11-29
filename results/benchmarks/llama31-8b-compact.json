@@ -2,8 +2,8 @@
   "model": "llama31-8b",
   "whitespace": "compact",
   "n_items": 128,
-  "placeholder_prompts": true,
-  "measured_at": "2026-11-29T22:50:46+00:00",
+  "placeholder_prompts": false,
+  "measured_at": "2026-11-29T23:16:49+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -29,58 +29,62 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 15.37,
-      "gens_per_s": 8.329,
-      "output_tokens_per_s": 1578.8,
-      "mean_output_tokens": 189.6,
-      "truncated_rate": 0.0,
-      "max_ws_run": 5,
-      "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0,
-      "malformed_rate": 0.0,
-      "train_accuracy": 0.93
-    },
-    "enforced_ra": {
-      "wall_s": 7.85,
-      "gens_per_s": 16.314,
-      "output_tokens_per_s": 696.3,
-      "mean_output_tokens": 42.7,
-      "truncated_rate": 0.0,
-      "max_ws_run": 1,
-      "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0,
-      "schema_valid_rate": 1.0,
-      "order_compliant_rate": 1.0,
-      "malformed_rate": 0.047,
-      "train_accuracy": 0.219,
-      "example": "{\"reasoning\":\":[\",\"answer\":6.0}",
-      "malformed_example": "{\"reasoning\":\":[\",\"answer\":\",\"}"
-    },
-    "enforced_ar": {
-      "wall_s": 83.25,
-      "gens_per_s": 1.538,
-      "output_tokens_per_s": 1208.4,
-      "mean_output_tokens": 785.9,
-      "truncated_rate": 0.703,
+      "wall_s": 23.46,
+      "gens_per_s": 5.457,
+      "output_tokens_per_s": 1227.9,
+      "mean_output_tokens": 225.0,
+      "truncated_rate": 0.023,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
+      "malformed_rate": 0.047,
+      "train_accuracy": 0.82,
+      "top_answer_share": 0.041
+    },
+    "enforced_ra": {
+      "wall_s": 19.61,
+      "gens_per_s": 6.527,
+      "output_tokens_per_s": 805.4,
+      "mean_output_tokens": 123.4,
+      "truncated_rate": 0.008,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.703,
-      "train_accuracy": 0.008,
-      "example": "{\"answer\":7.2,\"reasoning\":\"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Since they work at a rate of 250 blocks per hour per person, together they can fill 500 blocks per hour. In 4 hours, they can fill 4 * 500 = 2000 blocks. The remaining capacity of the tr",
-      "malformed_example": null
+      "malformed_rate": 0.016,
+      "train_accuracy": 0.766,
+      "example": "{\"reasoning\":\"When Stella and Twinkle work alone, they fill 2 * 250 = 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. The remaining capacity is 6000 - 2000 = 4000 blocks. With the help of 6 more people, the total number of people becomes 2 + 6 = 8. So, the new rate of filling block",
+      "malformed_example": "{\"reasoning\":\"She gets off of work at 4:00 pm. It will take her 30 minutes to commute home, so she will be home at 4:30 pm. Then, it will take her 30 minutes to grocery shop, so she will be done grocery shopping at 5:00 pm. After that, it will take her 10 minutes to pick up the dry cleaning, so she ",
+      "top_answer_share": 0.048
+    },
+    "enforced_ar": {
+      "wall_s": 69.14,
+      "gens_per_s": 1.851,
+      "output_tokens_per_s": 1279.3,
+      "mean_output_tokens": 691.1,
+      "truncated_rate": 0.625,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.633,
+      "train_accuracy": 0.0,
+      "example": "{\"answer\":374,\"reasoning\":\"When Stella and Twinkle work alone, they fill 2 * 250 = 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. This leaves 6000 - 2000 = 4000 blocks to be filled. With 8 people working at the same rate, they fill 8 * 250 = 2000 blocks per hour. To fill the remai",
+      "malformed_example": "{\"answer\":\"Eman will pay $100 for the computer chair and 3/4 of $20 for the joystick, which is $15. So Eman will pay $100 + $15 = $115. Frank will pay $140 for the computer table and 1/4 of $20 for the joystick, which is $5. So Frank will pay $140 + $5 = $145. Therefore, Frank will spend $145 - $115",
+      "top_answer_share": 0.17
     }
   },
-  "seconds_per_generation": 0.2772,
+  "seconds_per_generation": 0.2922,
   "projection_hours": {
-    "main": 0.94,
-    "topup": 0.57
+    "main": 0.99,
+    "topup": 0.6
   },
   "structured_outputs": {
     "backend": "xgrammar",
     "disable_any_whitespace": true,
     "max_whitespace": null
-  }
+  },
+  "top_answer_share_backfilled": "computed from outputs/ of this same run (Nov 29)"
 }

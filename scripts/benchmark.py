@@ -3,7 +3,7 @@
     python scripts/benchmark.py --model qwen3-4b                     # needs prompts.py
     python scripts/benchmark.py --model qwen3-4b --placeholder-prompts   # before prompts exist
     python scripts/benchmark.py --model qwen3-4b --whitespace compact    # any | compact | <N>
-    python scripts/benchmark.py --whitespace-table                   # pick per model (rule below)
+    python scripts/benchmark.py --whitespace-table                   # compare the settings
     python scripts/benchmark.py --summary                            # gate verdict
 
 Runs N GSM8K *train* items (never test items) through free_ra, enforced_ra and enforced_ar,
@@ -15,12 +15,13 @@ one batch each. Reports:
   in an output (a run over 50 characters counts as runaway)
 - malformed outputs: truncated, schema-invalid, or an answer field that is not a plain number
   (valid JSON can still be junk, e.g. ``{"answer": "fmt", ...}``: grammar and model disagree)
-- accuracy on these *train* items, for information only (not used by the selection rule)
+- canned answers: the share of clean answers that are the single most common value (a model
+  that writes "374" for every question is numeric, so not malformed, but not answering)
+- accuracy on these *train* items: a sanity check, never a reason to pick a setting
 
 Whitespace setting for enforced JSON (``--whitespace``): ``any`` = vLLM default (free
 whitespace between tokens), ``compact`` = none, ``<N>`` = each run capped at N characters.
-Default: the model's configured setting. Selection rule (PLAN.md): per model, the setting
-with the lowest malformed rate (enforced R→A and A→R averaged), fixed at the Dec 1 freeze.
+Default: the configured setting, which is the same for every model (PLAN.md): ``ws8``.
 
 Results: results/benchmarks/<model>-<setting>.json (committed: they back the decisions).
 Per-item outputs: results/benchmarks/outputs/ (gitignored; for inspection).
@@ -33,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 
@@ -82,6 +84,16 @@ def answer_value(output: str, json_output: bool) -> str | None:
         return None
     match = NUMBER.match(str(value))
     return match.group(1).replace(",", "") if match else None
+
+
+def top_answer_share(values: list[str | None]) -> float:
+    """Share of clean answers that are the single most common value. GSM8K answers vary by
+    item, so a high share means canned answers (e.g. "374" for every question): numeric,
+    hence not malformed, but not answers either."""
+    clean = [float(v) for v in values if v is not None]
+    if not clean:
+        return 0.0
+    return round(max(clean.count(x) for x in set(clean)) / len(clean), 3)
 
 
 def same_number(value: str | None, gold: str) -> bool:
@@ -192,6 +204,7 @@ def benchmark(model: str, n: int, placeholder: bool, whitespace: dict | None) ->
             row["train_accuracy"] = round(sum(
                 same_number(v, it.gold) for v, it in zip(values, items, strict=True))
                 / len(results), 3)
+            row["top_answer_share"] = top_answer_share(values)
             if schema is not None:
                 row["example"] = results[0].output[:300]
                 bad = [r.output for r, o in zip(results, ok, strict=True)
@@ -233,8 +246,12 @@ def _configured_variant(model: str) -> str:
 
 
 def whitespace_table() -> None:
-    """Every measured setting per model, and the rule's pick (lowest malformed rate, enforced
-    R→A and A→R averaged). Truncation and train accuracy are shown for information."""
+    """Every measured whitespace setting per model, enforced R→A / A→R side by side.
+
+    The configured setting is the same for all models (PLAN.md). This table is the evidence,
+    and the whitespace-sensitivity result for the paper. Columns: malformed rate, longest
+    whitespace run, canned-answer share, and train accuracy (free R→A shown for reference).
+    """
     enforced = ("enforced_ra", "enforced_ar")
     for m in load_experiment("main")["models"]:
         runs = {r["whitespace"]: r for r in (json.loads(p.read_text(encoding="utf-8"))
@@ -242,20 +259,19 @@ def whitespace_table() -> None:
         if not runs:
             print(f"{m:12} not measured")
             continue
-        if any("malformed_rate" not in r["conditions"]["enforced_ra"] for r in runs.values()):
-            print(f"{m:12} has runs from before the malformed metric: re-run its benchmarks\n")
+        if any("top_answer_share" not in r["conditions"]["enforced_ra"] for r in runs.values()):
+            print(f"{m:12} has runs from an older benchmark version: re-run them\n")
             continue
-        scores = {}
         for v, r in runs.items():
             c = r["conditions"]
-            bad, trunc, acc = ([c[k][f] for k in enforced]
-                               for f in ("malformed_rate", "truncated_rate", "train_accuracy"))
-            scores[v] = sum(bad) / 2
-            print(f"{m:12} {v:8} malformed R→A {bad[0]:6.1%} A→R {bad[1]:6.1%} | truncated "
-                  f"{trunc[0]:6.1%} {trunc[1]:6.1%} | train acc {acc[0]:6.1%} {acc[1]:6.1%} "
-                  f"(free R→A {c['free_ra']['train_accuracy']:.1%})")
-        pick = min(scores, key=scores.get)
-        print(f"{m:12} → rule picks {pick!r}; configured: {_configured_variant(m)!r}\n")
+            bad, ws, top, acc = ([c[k][f] for k in enforced] for f in (
+                "malformed_rate", "max_ws_run", "top_answer_share", "train_accuracy"))
+            prompts_used = "placeholder" if r["placeholder_prompts"] else "real"
+            print(f"{m:12} {v:8} malformed {bad[0]:6.1%} {bad[1]:6.1%} | max ws {ws[0]:4} "
+                  f"{ws[1]:4} | top answer {top[0]:6.1%} {top[1]:6.1%} | train acc "
+                  f"{acc[0]:6.1%} {acc[1]:6.1%} (free {c['free_ra']['train_accuracy']:.1%}) "
+                  f"[{prompts_used} prompts]")
+        print(f"{m:12} configured: {_configured_variant(m)!r}\n")
 
 
 def summary(hours_per_day: float, start: date) -> None:
@@ -289,6 +305,7 @@ def summary(hours_per_day: float, start: date) -> None:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # → and ≈ on Windows consoles and pipes
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", help="model name in configs/models/")
     parser.add_argument("--n", type=int, default=128, help="GSM8K train items per condition")
@@ -296,7 +313,7 @@ def main() -> None:
     parser.add_argument("--whitespace", type=parse_whitespace, default=None,
                         help="any | compact | N (cap per whitespace run); default: configured")
     parser.add_argument("--whitespace-table", action="store_true",
-                        help="compare saved settings per model and apply the selection rule")
+                        help="compare the saved whitespace settings per model")
     parser.add_argument("--summary", action="store_true", help="gate verdict from saved runs")
     parser.add_argument("--hours-per-day", type=float, default=16.0,
                         help="GPU hours available per day, for --summary")

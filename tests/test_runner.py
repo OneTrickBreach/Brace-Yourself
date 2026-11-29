@@ -196,21 +196,20 @@ def test_constraint_uses_json_or_a_cached_capped_grammar(monkeypatch):
     assert calls == [8], "the grammar is compiled once per schema, then cached"
 
 
-def test_whitespace_setting_resolves_per_model():
+def test_whitespace_setting_resolution():
     from brace.generation.engine import effective_structured, whitespace_variant
 
     exp = {"structured_outputs": {"backend": "xgrammar", "max_whitespace": 8}}
     assert whitespace_variant(effective_structured({}, exp)) == "ws8"
-    phi = {"structured_outputs": {"disable_any_whitespace": True, "max_whitespace": None}}
-    assert whitespace_variant(effective_structured(phi, exp)) == "compact"
+    override = {"structured_outputs": {"disable_any_whitespace": True, "max_whitespace": None}}
+    assert whitespace_variant(effective_structured(override, exp)) == "compact"  # model wins
     assert whitespace_variant(effective_structured({}, {})) == "any"
-    # the configs as committed (PLAN.md rule, results/benchmarks/)
+    # the configs as committed (PLAN.md, results/benchmarks/)
     from brace.config import load_experiment, load_model_config
     main = load_experiment("main")
     got = {m: whitespace_variant(effective_structured(load_model_config(m), main))
            for m in main["models"]}
-    assert got == {"qwen3-4b": "ws8", "gemma3-4b": "compact", "llama31-8b": "ws8",
-                   "phi4-mini": "compact"}
+    assert got == {m: "ws8" for m in main["models"]}, "one whitespace setting for every model"
 
 
 def test_to_result_reads_a_vllm_request_output():
