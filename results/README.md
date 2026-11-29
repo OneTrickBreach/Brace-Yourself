@@ -49,5 +49,13 @@ Each scored record has every generation field plus the following:
 | `usable` | `correct` **and** compliant with the requested format (the M1 "usable-answer rate") |
 | `truncated` | `finish_reason == "length"` |
 | `reasoning_claim` | answer stated inside the reasoning field, used for reasoning–answer agreement (mechanism) |
+| `bucket` | exactly one of `truncated` → `format_fail` → `wrong` → `correct`, checked in that order (PLAN.md). `format_fail` means invalid JSON or schema for JSON arms, or no `Answer:` marker for free text. |
+| `lenient_correct` | sensitivity re-score: like `correct`, but code fences and prose around JSON are stripped and the answer is pulled out of broken JSON. Free-text scoring is unchanged. |
 
 Invalid JSON counts as **wrong**, and parse failures are also reported separately.
+
+Scored files mirror the generations layout: `scored/<experiment>/<model>/<task>/<condition>.jsonl`. For two-pass, only pass 2 is scored.
+
+**Fake data for building the scorer and the analysis before real runs exist:**
+- `tests/fixtures/generations/` holds hand-written generations, and `tests/fixtures/expected_scores.jsonl` gives the right answer for each.
+- `python tests/fixtures/fake_scored.py` writes synthetic scored records to `results/scored/fake/`.

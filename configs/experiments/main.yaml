@@ -1,34 +1,37 @@
-# Main runs (M1 schedule: Nov 22 – Dec 3; neutral-key ablation may slip to Dec 5–14).
-# Per model: 6 core × 2,119 (12,714) + answer-only (2,119) + two-pass (4,238)
-#            + neutral-key (2 × 500 = 1,000) = 20,071 generations; ~80k across 4 models.
+# Main runs, 500-first (PLAN.md). GSM8K uses its fixed 500-item first wave; the other tasks
+# use all their items. The 819-item GSM8K top-up is a separate experiment (topup.yaml).
+# Per model: 9 generations per item (6 core + answer-only + 2 two-pass) × 1,248 items
+#            (500 GSM8K + 500 Last Letter + 248 Sports) = 11,232
+#            + neutral-key (2 conditions × 500 items) = 1,000  →  12,232; 48,928 across 4 models.
 name: main
 models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]   # run in this order (Qwen, Gemma first)
 tasks: [gsm8k, last_letter, sports_understanding]
 conditions: [core, control, reference]                 # groups from configs/conditions.yaml
 
+# Restrict a task to a frozen id list in data/processed/ (n_items is for the dry-run count).
+item_subsets:
+  gsm8k: {file: gsm8k_500.json, n_items: 500}
+
 neutral_key:
   enabled: true
   conditions: [neutral_key]
-  items: {gsm8k: 300, last_letter: 200}                # 500-item subset, fixed seed
-  item_seed: 6180
+  items: {gsm8k: 300, last_letter: 200}                # data/processed/neutral_key_subset.json
+  item_seed: 6180                                      # GSM8K part is drawn from inside gsm8k_500
 
 decoding:
   temperature: 0.0          # greedy
   max_tokens: 1024
   seed: 6180
 
-# Fallback (feasibility gate): if compute is short, subsample items with a fixed seed but
-# keep ALL conditions and ALL three tasks.
-subsample: null             # e.g. {fraction: 0.5, seed: 6180}
-
-# Robustness checks (M1 §3–4)
+# Robustness checks (M1 §3–4). Each 300-item check reuses the 300 GSM8K neutral-key items.
+# Scope-cut order if we fall behind: PLAN.md "If we fall behind".
 robustness:
   long_budget:              # truncation check: JSON suffers more from the cap than free text
     max_tokens: 2048
     n_items: 300
-  sampled_seeds:            # sampling robustness on a 300-item subset
+  sampled_seeds:            # sampling robustness
     seeds: [1, 2, 3]
-    temperature: null       # TODO(team): fix before the main runs
+    temperature: 0.7        # PLAN.md default (frozen Dec 1)
     n_items: 300
   llama_fp16_reference:     # quantization confound; see configs/models/llama31-8b.yaml
     n_items: 300

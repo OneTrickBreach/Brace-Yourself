@@ -1,0 +1,147 @@
+# Brace Yourself: Plan
+
+This is the working plan from now to the M3 report.
+
+- The [M1 proposal](docs/M1%20project%20Proposal.pdf) is still the design. This file covers only what changed, who does what, and when.
+- Everyone works in their own lane. The lanes meet only at the three files described in [Hand-offs](#hand-offs), so nobody waits on anybody.
+- Tick the boxes as you go. That's the whole tracking system.
+
+*Last updated: Nov 27, 2026*
+
+---
+
+## What changed since the proposal
+
+These decisions are locked.
+- **GSM8K, H2, Scoring and Parsing** follow from the prof's M1 feedback (2/2, Nov 23). The group agreed the GSM8K and H2 changes on Nov 27.
+- **Sports** is simply the dataset we have.
+
+| | Decision |
+|---|---|
+| **GSM8K** | A fixed 500-item subset (seed 6180) runs first, for every model and condition. The other 819 items are a *top-up*, run only if the pilot shows there's time. |
+| **Sports** | BIG-Bench Hard `sports_understanding`, the file Vivek delivered: 250 items, 248 after dropping 2 exact duplicates. All 248 are used. BBH is the standard 250-example sample of the same BIG-bench task (the items aren't harder), so our numbers compare directly to the chain-of-thought literature. The 95% ceiling rule still applies. Cited as Suzgun et al., 2023 (in `references.bib`). |
+| **H2** | The TOST (±2 pp) is run **per model, pooled across all 3 tasks**. Per task, the samples are too small for useful power: at 500 items the test passes at most ~28% of the time even when there's no real difference. |
+| **Scoring** | Every output falls into exactly one `bucket`, checked in this order: **`truncated` → `format_fail` → `wrong` → `correct`**. `format_fail` means invalid JSON or schema, or no `Answer:` marker in free text. This splits the format tax from the reasoning tax, which was the prof's point #2. |
+| **Parsing** | Strict parsing is primary: prose or a code fence around the JSON counts as a parse fail. A lenient re-score (strip fences, pull the answer out of broken JSON) is reported as a sensitivity check. |
+
+**Defaults.** Shout in the group before Dec 1 if you disagree. After that, these are frozen.
+- Answer-only uses enforced JSON.
+- The TOST interval is a paired bootstrap over items, stratified by task: 10,000 resamples, seed 6180.
+- Two-pass, pass 2 uses the answer-only schema: it formats only the final answer, not a copy of the reasoning.
+- The neutral-key subset is 300 items from inside GSM8K-500 plus 200 from Last Letter.
+- Every 300-item robustness check reuses those same 300 GSM8K items. The sampled-seed check uses temperature 0.7.
+- Prompt wording is drafted on GSM8K *train* items and made-up examples, never on test items. The pilot's test items are only for checking throughput, key order and the extractor, not for tuning wording.
+
+## Budget
+
+| | GSM8K | Last Letter | Sports | Items per condition | Generations per model | All 4 models |
+|---|---|---|---|---|---|---|
+| **500-first** (always) | 500 | 500 | 248 | 1,248 | 12,232 | **48,928** |
+| + top-up (if time) | 1,319 | 500 | 248 | 2,067 | 19,603 | 78,412 |
+
+Per model, each item gets 9 generations (6 core + answer-only + 2 two-pass), plus 1,000 for the neutral-key subset.
+
+**Gate.** At the pilot, measure seconds per generation for each model. Run the top-up only if the projection says `main` **and** the top-up (78,412 generations together) finish by **Dec 8**, so the error audit and the paper keep their days. Otherwise skip it.
+
+---
+
+## Lanes
+
+Each lane lists what it needs to start. Everything it needs exists after Day 0 or comes from a fake file. Owners marked *(proposed)* are a suggestion; swap freely on the group.
+
+### Day 0: setup, so every lane can start (Ishan + Claude, Nov 27; done in PR #1, merges once approved)
+- [x] Updated `configs/` to the decisions above:
+  - `main` = 500-first, plus a new `topup` experiment
+  - Sports = BBH 248
+  - source pins: GSM8K HF rev `740312a`, BBH commit `9ee07bd`
+  - tests updated; `--dry-run` shows 12,232 per model
+- [x] Wrote `build_gsm8k`. `data/processed/` now has `gsm8k.jsonl` (1,319 items), `gsm8k_500.json` and `gsm8k_topup.json`.
+- [x] `prepare_data.py` skips builders that aren't written yet. It builds `neutral_key_subset.json` by itself once `last_letter.jsonl` exists.
+- [x] Fake data in `tests/fixtures/`:
+  - 29 hand-written outputs covering every condition and every bucket, each with its expected score
+  - `fake_scored.py`, which writes synthetic scored records
+- [x] README numbers and schedule now point here. The Suzgun et al. citation is added to `references.bib`.
+
+### Lane A: data
+| Owner | Task | Done when |
+|---|---|---|
+| **Pranav** | Last Letter: build 500 items (Wei et al. 2022 recipe or a published release; record which) in `build_last_letter` | `data/processed/last_letter.jsonl` has 500 items; `neutral_key_subset.json` builds |
+| **Vivek** | Sports: `build_sports_understanding` from `data/raw/sports_understanding/` (drop the 2 dups, gold = `yes`/`no`) | `data/processed/sports_understanding.jsonl` has 248 items |
+
+`data/raw/` is gitignored, so put your raw file at the `local_file` path in your task's config. The pinned sources (HF revision or repo commit) are in `configs/tasks/` and [data/README.md](data/README.md). Run `python scripts/prepare_data.py --task <yours>` and commit the resulting `data/processed/` files.
+
+### Lane B: generation harness (no data needed beyond `gsm8k.jsonl`)
+| Owner | Task | Done when |
+|---|---|---|
+| **Vivek** | `prompts.py` + wording in `prompts/templates.yaml`, for all conditions including two-pass. Runs on Windows, no GPU. | Every condition renders a sensible prompt for a GSM8K item; a unit test checks only the format block differs between conditions |
+| **Ishan** | `engine.py` (vLLM + structured outputs/XGrammar) + `runner.py` loop + `*.meta.json` sidecar. Runs in WSL2 on the GPU. | `run_generation.py --experiment pilot` runs end to end on Qwen and writes records in the [generations format](results/README.md) |
+
+The two halves meet at `brace.prompts.render_messages(item, condition, templates)` and `render_two_pass_followup(item, pass1_output, templates)`. Both signatures are already fixed in the scaffold (`src/brace/prompts.py`), so the halves can be built apart from day 1.
+
+### Lane C: scoring and analysis (builds against the fake generations)
+| Owner | Task | Done when |
+|---|---|---|
+| **Pranav** | `extract.py` (common answer extractor + normalisation, strict and lenient) + `metrics.py` (`score_record`, `score_experiment`, `summarize`) | `pytest tests/test_fixtures.py` passes the currently skipped `test_score_record_matches_expected`. Every fake record gets the right bucket, answer and `correct`. |
+| **Vivek** *(proposed)* | `stats.tost_paired` (pooled bootstrap), McNemar/Holm tables, mixed-effects logit (statsmodels is fine), and `plots.py` | Run `python tests/fixtures/fake_scored.py` for data. `analyze.py --experiment fake` writes the tables plus the **headline figure**: one stacked bar per condition (correct / wrong / format fail / truncated), faceted by model |
+
+### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
+- [ ] **Pilot (Dec 1):** 155 generations per model. Check that keys come out in schema order, check throughput and VRAM, then apply the gate.
+- [ ] **Extractor check (Dec 1):** Pranav hand-checks 50 pilot outputs and reports the extractor's accuracy.
+- [ ] **Freeze prompts, extractor and scoring (Dec 1).** Nobody looks at main-run accuracy before this.
+- [ ] **Qwen + Gemma, full `main`** (Dec 1–3): 500-first, including neutral-key. Enough for M2.
+- [ ] **Llama + Phi, full `main`** (Dec 4–8). Model runs are independent, so whoever has Colab time can take one.
+- [ ] Top-up and robustness checks, only if the gate allows.
+
+Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
+
+### Lane E: write-up
+| What | Owner | When |
+|---|---|---|
+| M2 poster: intro and method boxes from the proposal now, results boxes on Dec 3 | Pranav *(proposed)* | Dec 3 |
+| M2 video script + recording | Vivek *(proposed)* | Dec 3 |
+| Error audit: 150 failures, 50 each, coded as parse fail / premature commitment / truncation / escaping / reasoning error | All three | Dec 8–10 |
+| M3 paper: Intro + Related (Pranav), Method + Setup (Vivek), Results + Analysis (Ishan + Claude) *(proposed)* | All three | Dec 12 draft, Dec 14 submit |
+
+---
+
+## Hand-offs
+
+The lanes connect only through these files. Build against the format with fake data. Change a format only after a heads-up on the group.
+
+| File | Written by | Read by | Format |
+|---|---|---|---|
+| `data/processed/<task>.jsonl` + subset id files | Lane A / Day 0 | Lane B | [data/README.md](data/README.md) |
+| `results/generations/<exp>/<model>/<task>/<condition>.jsonl` | Lane B/D | Lane C | [results/README.md](results/README.md) |
+| `results/scored/...` → `results/tables/`, `results/figures/` | Lane C | Lane E | [results/README.md](results/README.md) |
+
+## Timeline
+
+| Date | Milestone |
+|---|---|
+| Nov 27–28 | Day 0 merged |
+| Nov 28–30 | Lanes A, B and C in parallel |
+| **Dec 1** | Pilot + gate decision + extractor check → **freeze** |
+| Dec 1–3 | Qwen + Gemma runs → first tables and figures → poster and video |
+| **Dec 4** | **M2:** poster + video, with preliminary results |
+| Dec 4–8 | Llama + Phi (`main`); top-up if the gate allows |
+| Dec 8–10 | Error audit, final stats and figures |
+| Dec 12 | Paper draft complete (internal deadline) |
+| **Dec 14** | **M3:** NeurIPS-format report + code |
+
+## If we fall behind
+
+Drop these in this order:
+1. GSM8K top-up
+2. Sampled-seed robustness check
+3. 2,048-token rerun (use the "finished in every condition" subset instead)
+4. Llama fp16 reference (list it as a limitation)
+5. Phi-4-mini
+
+**Never drop:** the 6 core cells, answer-only, neutral-key, any of the 3 tasks, or the error audit.
+
+## How we work
+
+- Branch off `main`, open a small PR, and get one teammate's approval (charter). This plan is the task list, so Issues are optional.
+- Stay in your lane's files. If you need to touch someone else's, give a quick heads-up first.
+- The one research rule: prompts, extractor and scoring are frozen before anyone looks at main-run accuracy.
+- Never commit raw data, raw generations, weights or `.env`.

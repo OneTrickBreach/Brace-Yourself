@@ -53,7 +53,7 @@ conditions:
   # --- Control: no visible reasoning (the floor for H1) ---------------------------------
   answer_only:
     group: control
-    constraint: enforced    # TODO(team): the proposal leaves the constraint level implicit; enforced assumed
+    constraint: enforced    # PLAN.md default (frozen Dec 1): enforced JSON
     order: none
     schema: answer_only
     keys: {answer: answer}
@@ -66,7 +66,7 @@ conditions:
       constraint: free      # free-form reasoning, no format block
     pass2:
       constraint: enforced  # format pass-1 output as JSON
-      schema: answer_only   # TODO(team): or reasoning_answer (copy the reasoning too); decide in pilot
+      schema: answer_only   # PLAN.md default (frozen Dec 1): format only the final answer
       keys: {answer: answer}
 
   # --- Neutral-key subset: separates a field's NAME from its POSITION (H3) ----------------

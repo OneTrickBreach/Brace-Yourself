@@ -78,7 +78,7 @@ def test_every_condition_has_a_format_block():
     assert {"pass1", "pass2"} <= set(templates["two_pass"])
 
 
-@pytest.mark.parametrize("name", ["pilot", "main"])
+@pytest.mark.parametrize("name", ["pilot", "main", "topup"])
 def test_experiment_references_exist(name):
     exp = load_experiment(name)
     for m in exp["models"]:
@@ -89,8 +89,26 @@ def test_experiment_references_exist(name):
     assert exp["decoding"]["temperature"] == 0.0
 
 
-def test_task_sizes_match_proposal():
+def test_task_sizes_match_plan():
     sizes = {t: load_task_config(t)["n_items"] for t in ("gsm8k", "last_letter",
                                                          "sports_understanding")}
-    assert sizes == {"gsm8k": 1319, "last_letter": 500, "sports_understanding": 300}
-    assert sum(sizes.values()) == 2119
+    assert sizes == {"gsm8k": 1319, "last_letter": 500, "sports_understanding": 248}
+    assert load_task_config("gsm8k")["first_wave"]["n_items"] == 500
+
+
+def test_neutral_key_gsm8k_items_fit_inside_first_wave():
+    gsm8k = load_task_config("gsm8k")
+    assert gsm8k["neutral_key_items"] <= gsm8k["first_wave"]["n_items"]
+
+
+def test_item_subset_sizes_add_up():
+    """gsm8k_500 + gsm8k_topup must partition the full GSM8K test set."""
+    main = load_experiment("main")["item_subsets"]["gsm8k"]["n_items"]
+    topup = load_experiment("topup")["item_subsets"]["gsm8k"]["n_items"]
+    assert main == load_task_config("gsm8k")["first_wave"]["n_items"]
+    assert main + topup == load_task_config("gsm8k")["n_items"]
+
+
+def test_sports_labels_are_strings():
+    """Bare yes/no in YAML would load as booleans."""
+    assert load_task_config("sports_understanding")["labels"] == ["yes", "no"]

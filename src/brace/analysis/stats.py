@@ -66,9 +66,9 @@ def tost_paired(
     Equivalence holds if the (1 − 2α) confidence interval for the paired difference lies
     entirely inside (−margin, +margin).
 
-    TODO(team): fix the interval method for a paired difference of proportions before
-    results are seen. Options: a Newcombe/Tango score interval, or a paired bootstrap
-    over items.
+    PLAN.md default (frozen Dec 1): H2 is tested per model, pooled across all 3 tasks. The
+    interval is a paired bootstrap over items, stratified by task: 10,000 resamples, seed
+    6180. Owner: PLAN.md lane C.
     """
     raise NotImplementedError("TODO: pre-register the paired-difference CI method")
 

@@ -5,8 +5,9 @@
 CS6180 Generative AI (Fall 2026) final project.
 **Team:** Ishan Biswas · Pranav Gupta · Vivek Gopalakrishnan Iyer
 
-> **Status:** repository scaffold. The harness and pilot are in progress.
-> **Design of record:** [M1 proposal](docs/M1%20project%20Proposal.pdf). **Team rules:** [charter](docs/Project%20Charter.pdf).
+> **Status:** the harness, data and scoring are being built in parallel. The pilot runs Dec 1.
+> **👉 Who does what, and when: [PLAN.md](PLAN.md).**
+> **Design of record:** [M1 proposal](docs/M1%20project%20Proposal.pdf), with the updates in PLAN.md. **Team rules:** [charter](docs/Project%20Charter.pdf).
 
 ---
 
@@ -20,7 +21,7 @@ When an LLM must return JSON, how much of any change in task accuracy is attribu
 | | Hypothesis |
 |---|---|
 | **H1: Order effect** | On multi-step reasoning, R→A beats A→R when the order is actually enforced. A→R scores land close to the answer-only floor. |
-| **H2: Constraint effect** | With R→A, enforced JSON is *equivalent* to free text for most models: paired difference within ±2 pp, by a TOST test. At least one model family shows a larger gap. |
+| **H2: Constraint effect** | With R→A, enforced JSON is *equivalent* to free text for most models: paired difference within ±2 pp, by a TOST test run per model, pooled across tasks. At least one model family shows a larger gap. |
 | **H3: Name/order interaction** | Neutral keys (`field_a`/`field_b`) weaken the order effect. |
 | **H4: Task moderation** | Order effects are smaller on the low-reasoning Sports control. |
 
@@ -35,13 +36,13 @@ When an LLM must return JSON, how much of any change in task accuracy is attribu
 
 | | |
 |---|---|
-| **Tasks** | GSM8K test (1,319) · Last Letter Concatenation (500) · BIG-bench Sports Understanding (300). That is 2,119 items per condition. |
+| **Tasks** | GSM8K test (500-item first wave, of 1,319) · Last Letter Concatenation (500) · BIG-Bench Hard Sports Understanding (248). That is 1,248 items per condition, or 2,067 with the GSM8K top-up. |
 | **Models** | Qwen3-4B-Instruct-2507 · Gemma-3-4B-it · Llama-3.1-8B-Instruct (4-bit) · Phi-4-mini-instruct |
 | **Engine** | vLLM + XGrammar · greedy decoding · 1,024-token cap |
-| **Budget** | 20,071 generations per model, about 80k in total |
+| **Budget** | 12,232 generations per model (48,928 in total); 19,603 per model with the top-up |
 | **Stats** | Wilson CIs · exact McNemar + Holm · TOST (±2 pp) · mixed-effects logit (item random effect) |
 
-Everything above is encoded in [`configs/`](configs/). `pytest` checks it against the proposal's numbers.
+Everything above is encoded in [`configs/`](configs/). `pytest` checks it against the numbers in [PLAN.md](PLAN.md).
 
 ## Repository layout
 
@@ -52,7 +53,7 @@ Everything above is encoded in [`configs/`](configs/). `pytest` checks it agains
 │   ├── schemas/              JSON Schemas; declared key order = intended generation order
 │   ├── models/               one YAML per model (HF id, revision, dtype, quantization)
 │   ├── tasks/                one YAML per task (source, size, seed, scoring rule)
-│   └── experiments/          pilot.yaml, main.yaml
+│   └── experiments/          pilot.yaml, main.yaml (500-first), topup.yaml
 ├── prompts/                  prompt templates; only the format block varies per condition
 ├── data/
 │   ├── raw/                  downloads (gitignored)
@@ -74,7 +75,7 @@ Everything above is encoded in [`configs/`](configs/). `pytest` checks it agains
 │   └── figures/              final figures (committed)
 ├── reports/                  M2 poster, M3 NeurIPS paper (+ references.bib)
 ├── docs/                     submitted M1 proposal and team charter
-└── tests/                    config consistency, validity, run plan, stats
+└── tests/                    config consistency, validity, run plan, stats, fake-data fixtures
 ```
 
 ## Setup
@@ -108,34 +109,30 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 
 | Component | Status |
 |---|---|
-| Configs, schemas, experiment plans (from the M1 proposal) | Done. Model revisions and the 4-bit Llama build are still to be pinned in the pilot. |
+| Configs, schemas, experiment plans (`main` = 500-first, `topup`) | Done. Model revisions and the 4-bit Llama build are pinned at the pilot. |
 | `scoring/validity.py`: JSON parse, schema validity, **emitted key order** | Done and tested |
-| `generation/runner.plan_jobs` + `--dry-run` (reproduces the 20,071/model budget) | Done and tested |
+| `generation/runner.plan_jobs` + `--dry-run` (reproduces the PLAN.md budget) | Done and tested |
 | `analysis/stats.py`: Wilson CI, exact McNemar, Holm | Done and tested |
-| `data/tasks.py` builders and `prepare_data.py` | TODO (data owners) |
-| `prompts/templates.yaml` wording | TODO (draft in the pilot, then freeze) |
-| `generation/engine.py` + `run_experiment` (vLLM + XGrammar) | TODO |
-| `scoring/extract.py` (common extractor + pre-registered normalisation) | TODO (freeze before main results) |
-| `scoring/metrics.py`, TOST, mixed-effects model, plots | TODO |
+| GSM8K builder, subset id lists, `prepare_data.py` | Done (`data/processed/gsm8k*.json*`) |
+| Fake generations + expected scores, synthetic scored data (`tests/fixtures/`) | Done |
+| Last Letter / Sports builders | Lane A (Pranav / Vivek) |
+| `prompts.py` + `prompts/templates.yaml` wording | Lane B (Vivek) |
+| `generation/engine.py` + `run_experiment` (vLLM + XGrammar) | Lane B (Ishan) |
+| `scoring/extract.py` + `scoring/metrics.py` | Lane C (Pranav) |
+| TOST, mixed-effects model, plots | Lane C (Vivek) |
 
-Pilot checks to pass before the main runs (M1 §3–4):
+Pilot checks to pass before the main runs (Dec 1, see PLAN.md):
 1. Keys are emitted in schema order (including whitespace and `additionalProperties` handling).
-2. Throughput and VRAM fit on the RTX 5070 Ti (12 GB).
+2. Throughput and VRAM fit on the RTX 5070 Ti (12 GB). Apply the top-up gate.
 3. The extractor is validated on 50 hand-checked items.
 
 ## Schedule
 
-| Dates | Work |
-|---|---|
-| Nov 14–21 | Harness, verified order control, pilot |
-| Nov 22 – Dec 3 | Primary runs (Qwen and Gemma first) |
-| **Dec 4** | **M2:** video + poster with preliminary results |
-| Dec 5–14 | Neutral-key ablation, error analysis (~150 coded failures), paper |
-| **Dec 14** | **M3:** NeurIPS-format report (7–12 pp) + code |
+The day-by-day schedule and who owns what are in [PLAN.md](PLAN.md). Milestones: **M2** (video + poster, preliminary results) on **Dec 4**; **M3** (NeurIPS-format report, 7–12 pp, + code) on **Dec 14**.
 
 ## Working agreement (from the [team charter](docs/Project%20Charter.pdf))
 
-- **Tasks.** Each task is a GitHub Issue with one owner, a due date and a status. Use the *Task* issue template.
+- **Tasks.** [PLAN.md](PLAN.md) is the task list: one owner and a due date per task. Issues are optional.
 - **Branches.** Branch off `main` (`feat/…`, `fix/…`, `exp/…`) and open a PR. **Another member approves before it merges.**
 - **Internal deadlines.** These are 48 h before each external deadline. Model runs finish at least 24 h before analysis starts.
 - **Reproducibility.** Use fixed seeds, keep prompts in `prompts/` and settings in `configs/`, and commit run metadata. Make no undocumented manual edits.

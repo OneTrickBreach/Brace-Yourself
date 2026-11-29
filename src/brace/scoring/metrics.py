@@ -14,18 +14,29 @@ from typing import Any
 
 import pandas as pd
 
+from brace.config import DATA_DIR
+
 
 def score_record(
     record: dict[str, Any], gold: str, condition_spec: dict[str, Any], task_cfg: dict[str, Any]
 ) -> dict[str, Any]:
     """Add the scored fields (parsed_ok, schema_valid, emitted_keys, order_compliant,
-    extracted_answer, correct, usable, truncated, reasoning_claim) to one generation record.
+    extracted_answer, correct, usable, truncated, reasoning_claim, bucket, lenient_correct)
+    to one generation record. Field definitions: results/README.md.
+
+    Done when tests/test_fixtures.py::test_score_record_matches_expected passes (it is
+    skipped until this exists). Owner: PLAN.md lane C.
     """
     raise NotImplementedError("TODO: combine validity.check_json_output + extract.*")
 
 
-def score_experiment(generations_dir: Path, out_dir: Path) -> None:
-    """Score every generations JSONL under ``generations_dir`` into ``out_dir``."""
+def score_experiment(
+    generations_dir: Path, out_dir: Path, processed_dir: Path = DATA_DIR / "processed"
+) -> None:
+    """Score every generations JSONL under ``generations_dir`` into ``out_dir``.
+
+    Gold answers come from ``processed_dir`` (tests pass ``tests/fixtures/processed``).
+    """
     raise NotImplementedError("TODO: walk generations/<exp>/<model>/<task>/<condition>.jsonl")
 
 
