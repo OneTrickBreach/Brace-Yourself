@@ -29,8 +29,9 @@ dependencies = [
 
 [project.optional-dependencies]
 # Generation needs Linux or WSL2 with CUDA. vLLM brings torch, transformers and xgrammar.
-# TODO(pilot): pin the exact vLLM version once the pilot passes, and record it in every run's meta.json.
-gen = ["vllm"]
+# Pinned to the version tested on the RTX 5070 Ti (sm_120) under WSL2: torch 2.14 / CUDA 13.0,
+# xgrammar 0.2.8. Every run's meta.json also records the versions actually used.
+gen = ["vllm==0.34.0"]
 dev = ["ipykernel>=6", "pytest>=8", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]

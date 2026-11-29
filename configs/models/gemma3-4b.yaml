@@ -5,7 +5,8 @@ revision: null              # TODO(pilot): pin the exact commit hash
 dtype: bfloat16
 quantization: null
 max_model_len: 4096
-gpu_memory_utilization: 0.90
+gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cache from measured free memory
+                              # (the Windows display shares this 12 GB GPU, so a fixed 0.90 over-asks)
 license: Gemma Terms of Use
 gated: true                 # accept the license on Hugging Face and set HF_TOKEN in .env
 run_priority: 1

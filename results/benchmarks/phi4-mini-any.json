@@ -1,0 +1,78 @@
+{
+  "model": "phi4-mini",
+  "whitespace": "any",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T20:13:09+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "microsoft/Phi-4-mini-instruct",
+    "revision": null,
+    "revision_resolved": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 28.31,
+      "gens_per_s": 4.522,
+      "output_tokens_per_s": 896.7,
+      "mean_output_tokens": 198.3,
+      "truncated_rate": 0.008,
+      "max_ws_run": 6,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0
+    },
+    "enforced_ra": {
+      "wall_s": 37.57,
+      "gens_per_s": 3.407,
+      "output_tokens_per_s": 830.2,
+      "mean_output_tokens": 243.7,
+      "truncated_rate": 0.117,
+      "max_ws_run": 2192,
+      "ws_runaway_rate": 0.117,
+      "ws_runaway_truncated": 15,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "example": "{\n  \"reasoning\": \"Stella and Twinkle work together for 4 hours, filling 250 blocks/hour/person * 2 people * 4 hours = 2000 blocks. The remaining capacity is 6000 - 2000 = 4000 blocks. With 8 people working at the same rate, the time to fill the remaining blocks is 4000 blocks / (250 blocks/hour/pers"
+    },
+    "enforced_ar": {
+      "wall_s": 133.01,
+      "gens_per_s": 0.962,
+      "output_tokens_per_s": 687.6,
+      "mean_output_tokens": 714.5,
+      "truncated_rate": 0.656,
+      "max_ws_run": 1021,
+      "ws_runaway_rate": 0.648,
+      "ws_runaway_truncated": 83,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "example": "{\n  \"answer\":   \n  \"reasoning\"                                                                                                                                                                                                                                                                              "
+    }
+  },
+  "seconds_per_generation": 0.5181,
+  "projection_hours": {
+    "main": 1.76,
+    "topup": 1.06
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": null
+  }
+}
