@@ -121,13 +121,46 @@ def build_last_letter(cfg: dict[str, Any]) -> list[Item]:
     raise NotImplementedError("TODO(data): build Last Letter items; source and seed in cfg")
 
 
-def build_sports_understanding(cfg: dict[str, Any]) -> list[Item]:
-    """All 248 unique BIG-Bench Hard Sports Understanding items (gold = "yes" / "no").
 
-    Source file: ``cfg["source"]["local_file"]`` (see data/raw/sports_understanding/SOURCE.md).
-    Drop the 2 exact duplicate inputs (keep the first copy); ids follow source order.
-    """
-    raise NotImplementedError("TODO(data): build Sports Understanding items from BBH")
+def build_sports_understanding(cfg: dict[str, Any]) -> list[Item]:
+    """Build 248 unique BBH Sports Understanding items in source order."""
+    source_path = PROJECT_ROOT / cfg["source"]["local_file"]
+
+    with open(source_path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    seen = set()
+    items = []
+
+    for source_index, row in enumerate(data["examples"]):
+        question = row["input"]
+        gold = row["target"].strip().lower()
+
+        if question in seen:
+            continue
+
+        if gold not in cfg["labels"]:
+            raise ValueError(f"Unexpected answer label: {gold}")
+
+        seen.add(question)
+
+        items.append(
+            Item(
+                id=f"sports_understanding-{len(items):04d}",
+                task="sports_understanding",
+                question=question,
+                gold=gold,
+                meta={"source_index": source_index},
+            )
+        )
+
+    if len(items) != cfg["n_items"]:
+        raise ValueError(
+            f"Expected {cfg['n_items']} items, got {len(items)}"
+        )
+
+    return items
+
 
 
 BUILDERS: dict[str, Callable[[dict[str, Any]], list[Item]]] = {

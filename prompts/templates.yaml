@@ -1,35 +1,79 @@
-# Prompt templates. See prompts/README.md for the composition rule.
-#
-#   final prompt = system + task_instructions[task] + question + format_blocks[condition]
-#
-# ONLY the format block may differ between conditions (M1 §3, "Prompt controls").
-# Placeholders: {question}. Never put a worked example containing a gold answer in a
-# format block (schema examples must not leak answers).
-#
-# TODO(team): write the actual wording during the pilot, then freeze it.
-# After the freeze, changing any string here means rerunning everything.
+# Brace Yourself — prompt templates
+# Freeze after pilot; bump version for later changes.
+version: 0
 
-version: 0                  # bump on every change after freeze; recorded in run metadata
-
-system: null                # TODO; or leave null to use each model's default chat template only
+system: >
+  You are a careful assistant solving evaluation questions.
+  Follow the requested output format and provide your best answer.
 
 task_instructions:
-  gsm8k: null
-  last_letter: null
-  sports_understanding: null
+  gsm8k: >
+    Solve the following mathematics problem.
+    Give the final numerical answer without units.
 
-# One block per condition id in configs/conditions.yaml (tests enforce this).
+  last_letter: >
+    Take the last letter of each word in the given order and
+    concatenate the letters into one string.
+
+  sports_understanding: >
+    Decide whether the sports statement is plausible.
+    The final answer must be yes or no.
+
 format_blocks:
-  free_ra: null             # e.g. ends with a "Reasoning: …" then "Answer: …" template
-  free_ar: null             # mirror of free_ra: "Answer: …" then "Reasoning: …"
-  prompted_ra: null         # asks for JSON with keys in R→A order; no decoding constraint
-  prompted_ar: null
-  enforced_ra: null         # same wording as prompted_ra; the grammar does the enforcing
-  enforced_ar: null
-  answer_only: null
-  enforced_ra_neutral: null # must explain that field_a = reasoning, field_b = answer
-  enforced_ar_neutral: null # must explain that field_a = answer, field_b = reasoning
+  free_ra: >
+    Write your response in plain text using exactly these headings,
+    in this order: Reasoning: then Answer:.
+    Explain your reasoning under Reasoning: and provide the final
+    answer under Answer:.
+
+  free_ar: >
+    Write your response in plain text using exactly these headings,
+    in this order: Answer: then Reasoning:.
+    Provide the final answer under Answer: and explain your reasoning
+    under Reasoning:.
+
+  prompted_ra: &json_ra >
+    Return one JSON object with exactly two fields in this order:
+    "reasoning" then "answer".
+    Put your explanation in "reasoning" and your final answer in "answer".
+    Both values must be strings. Do not include text outside the JSON object.
+
+  prompted_ar: &json_ar >
+    Return one JSON object with exactly two fields in this order:
+    "answer" then "reasoning".
+    Put your final answer in "answer" and your explanation in "reasoning".
+    Both values must be strings. Do not include text outside the JSON object.
+
+  enforced_ra: *json_ra
+  enforced_ar: *json_ar
+
+  answer_only: >
+    Return one JSON object containing only the string field "answer",
+    with your final answer as its value. Do not include other fields
+    or text outside the JSON object.
+
+  enforced_ra_neutral: >
+    Return one JSON object with exactly two string fields in this order:
+    "field_a" then "field_b".
+    "field_a" contains your reasoning and "field_b" contains your
+    final answer. Do not include text outside the JSON object.
+
+  enforced_ar_neutral: >
+    Return one JSON object with exactly two string fields in this order:
+    "field_a" then "field_b".
+    "field_a" contains your final answer and "field_b" contains your
+    reasoning. Do not include text outside the JSON object.
 
 two_pass:
-  pass1: null               # free-form reasoning, no format requirement
-  pass2: null               # "format the response above as JSON"; takes {pass1_output}
+  pass1: >
+    Explain your reasoning and then provide your final answer
+    in plain text. Do not use JSON.
+
+  pass2: >
+    Convert the previous response into one JSON object containing
+    only the string field "answer".
+    Preserve the final answer without changing or recomputing it.
+    Do not include additional fields or surrounding text.
+
+    Previous response:
+    {pass1_output}
