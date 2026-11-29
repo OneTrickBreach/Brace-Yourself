@@ -1,11 +1,12 @@
 # Qwen3-4B-Instruct-2507: non-thinking instruct variant (no hidden-thinking channel).
 name: qwen3-4b
 hf_id: Qwen/Qwen3-4B-Instruct-2507
-revision: null              # TODO(pilot): pin the exact commit hash
+revision: cdbee75f17c01a7cc42f958dc650907174af0554   # verified on the GPU Nov 29 (vLLM 0.34.0)
 dtype: bfloat16
 quantization: null
 max_model_len: 4096         # prompt + 2,048-token robustness budget fits comfortably
-gpu_memory_utilization: 0.90
+gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cache from measured free memory
+                              # (the Windows display shares this 12 GB GPU, so a fixed 0.90 over-asks)
 license: Apache-2.0
 gated: false
 run_priority: 1             # M1 schedule: Qwen and Gemma run first

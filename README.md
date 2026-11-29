@@ -93,7 +93,9 @@ cp .env.example .env           # add HF_TOKEN (Gemma and Llama are gated)
 pytest                         # all green = configs are consistent
 ```
 
-Under WSL2, keep the repo and the HF cache on the Linux filesystem (`~/…`), not under `/mnt/c` or `/mnt/d`. Model loading from `/mnt/c` or `/mnt/d` is much slower.
+Under WSL2, keep the **HF cache** on the Linux filesystem (the default `~/.cache/huggingface` is fine), not under `/mnt/c` or `/mnt/d`: loading weights from there is much slower. Running the code itself from the Windows checkout (`/mnt/d/...`) with a Linux venv works fine.
+
+Before the main runs, measure each model with `python scripts/benchmark.py --model <name>` (throughput, key order, truncation, runaway whitespace). Then `--whitespace-table` picks each model's enforced-JSON whitespace setting and `--summary` gives the Dec 1 gate verdict (PLAN.md).
 
 ## Pipeline
 
@@ -117,7 +119,7 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 | Fake generations + expected scores, synthetic scored data (`tests/fixtures/`) | Done |
 | Last Letter / Sports builders | Lane A (Pranav / Vivek) |
 | `prompts.py` + `prompts/templates.yaml` wording | Lane B (Vivek) |
-| `generation/engine.py` + `run_experiment` (vLLM + XGrammar) | Lane B (Ishan) |
+| `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2) with Qwen and stand-in prompts. Real pilot waits for `prompts.py`. |
 | `scoring/extract.py` + `scoring/metrics.py` | Lane C (Pranav) |
 | TOST, mixed-effects model, plots | Lane C (Vivek) |
 

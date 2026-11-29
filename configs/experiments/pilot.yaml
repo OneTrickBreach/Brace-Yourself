@@ -20,4 +20,14 @@ decoding:
   max_tokens: 1024
   seed: 6180
 
+# Grammar constraint for `enforced` conditions (vLLM structured outputs + XGrammar).
+# Whitespace between JSON tokens is chosen PER MODEL (PLAN.md): the setting with the lowest
+# enforced truncation on `scripts/benchmark.py` (GSM8K train items), fixed at the Dec 1
+# freeze. This default caps each whitespace run at 8 characters; a model overrides it with
+# its own `structured_outputs` block (configs/models/). Evidence: results/benchmarks/.
+structured_outputs:
+  backend: xgrammar
+  disable_any_whitespace: false   # true = compact JSON, no whitespace at all
+  max_whitespace: 8               # null = unlimited (vLLM default)
+
 output_dir: results/generations/pilot

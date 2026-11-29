@@ -20,7 +20,7 @@ Path: `generations/<experiment>/<model>/<task>/<condition>.jsonl`. One line per 
 | `output` | raw generated text |
 | `n_prompt_tokens`, `n_output_tokens` | token counts |
 | `finish_reason` | `stop` or `length`. `length` means truncated, which matters for the truncation validity check. |
-| `latency_s` | wall-clock seconds for this generation |
+| `latency_s` | amortized wall-clock seconds: the batch's time divided by its size (vLLM runs a batch concurrently, so per-request latency is not meaningful offline) |
 
 ## Run metadata sidecar (`<condition>.meta.json`, committed)
 
@@ -33,6 +33,9 @@ Each run records the following, so that every result can be reproduced:
 - the git commit of this repo
 - the GPU name
 - start and end timestamps
+- throughput: generations/s and output tokens/s
+
+The sidecar keeps a `runs` list. Each invocation (including resumes) appends one entry, so a job finished over several sessions keeps every run's provenance. `complete` says whether the JSONL has all of the job's generations.
 
 ## Scored record format
 

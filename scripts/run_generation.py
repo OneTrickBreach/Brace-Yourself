@@ -2,7 +2,10 @@
 
     python scripts/run_generation.py --experiment pilot --dry-run   # print the plan (no GPU needed)
     python scripts/run_generation.py --experiment pilot --model qwen3-4b
-    python scripts/run_generation.py --experiment main
+    python scripts/run_generation.py --experiment main --model qwen3-4b   # one model per process
+
+Re-running the same command resumes: finished generations are never redone.
+HF_TOKEN (for the gated Gemma and Llama models) is read from .env.
 """
 
 from __future__ import annotations
@@ -10,7 +13,9 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 
-from brace.config import load_experiment
+from dotenv import load_dotenv
+
+from brace.config import PROJECT_ROOT, load_experiment
 from brace.generation.runner import plan_jobs, run_experiment
 
 
@@ -20,10 +25,15 @@ def main() -> None:
                         help="name in configs/experiments/ or a path")
     parser.add_argument("--model", action="append", help="restrict to these model(s)")
     parser.add_argument("--dry-run", action="store_true", help="print the job plan and exit")
+    parser.add_argument("--chunk-size", type=int, default=256,
+                        help="prompts per engine call; results are saved after each chunk")
     args = parser.parse_args()
 
     experiment = load_experiment(args.experiment)
     if args.model:
+        unknown = set(args.model) - set(experiment["models"])
+        if unknown:
+            raise SystemExit(f"not in this experiment's models: {sorted(unknown)}")
         experiment["models"] = [m for m in experiment["models"] if m in args.model]
 
     if args.dry_run:
@@ -40,7 +50,9 @@ def main() -> None:
         print(f"{'TOTAL':12} {sum(per_model.values()):7,} generations")
         return
 
-    run_experiment(experiment, models=args.model)
+    load_dotenv(PROJECT_ROOT / ".env")
+    report = run_experiment(experiment, models=args.model, chunk_size=args.chunk_size)
+    print(f"\ndone: {len(report['done'])} jobs, skipped: {len(report['skipped'])} jobs")
 
 
 if __name__ == "__main__":

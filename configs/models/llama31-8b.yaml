@@ -6,7 +6,8 @@ revision: null
 dtype: float16
 quantization: awq           # TODO(pilot): match whichever 4-bit build is chosen
 max_model_len: 4096
-gpu_memory_utilization: 0.90
+gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cache from measured free memory
+                              # (the Windows display shares this 12 GB GPU, so a fixed 0.90 over-asks)
 license: Llama 3.1 Community License
 gated: true
 run_priority: 2

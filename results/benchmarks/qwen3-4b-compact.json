@@ -1,0 +1,78 @@
+{
+  "model": "qwen3-4b",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": true,
+  "measured_at": "2026-11-29T20:06:45+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision_resolved": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 32.83,
+      "gens_per_s": 3.899,
+      "output_tokens_per_s": 904.5,
+      "mean_output_tokens": 232.0,
+      "truncated_rate": 0.016,
+      "max_ws_run": 6,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0
+    },
+    "enforced_ra": {
+      "wall_s": 31.84,
+      "gens_per_s": 4.02,
+      "output_tokens_per_s": 843.9,
+      "mean_output_tokens": 209.9,
+      "truncated_rate": 0.016,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "example": "{\"reasoning\":\"We are given:\\n\\n- The truck has a capacity of 6000 stone blocks.\\n- Stella and Twinkle each fill at a rate of 250 blocks per hour.\\n- They work for 4 hours initially.\\n- Then, 6 other people join them, each working at the same rate (250 blocks per hour).\\n\\nStep 1: Calculate the rate "
+    },
+    "enforced_ar": {
+      "wall_s": 120.38,
+      "gens_per_s": 1.063,
+      "output_tokens_per_s": 516.9,
+      "mean_output_tokens": 486.1,
+      "truncated_rate": 0.227,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "example": "{\"answer\":\"6\",\"reasoning\":\"The truck has a capacity of 6000 stone blocks.\\n\\nStella and Twinkle each work at a rate of 250 blocks per hour, so together they fill:\\n250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours at this rate:\\n4 hours × 500 blocks/hour = 2000 blocks filled in the first 4 h"
+    }
+  },
+  "seconds_per_generation": 0.482,
+  "projection_hours": {
+    "main": 1.64,
+    "topup": 0.99
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}
