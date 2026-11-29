@@ -14,6 +14,11 @@ from typing import Any
 from brace.data.tasks import Item
 
 
+def _join_parts(parts: list[str | None]) -> str:
+    """Join non-empty prompt parts with blank lines."""
+    return "\n\n".join(p.strip() for p in parts if p and p.strip())
+
+
 def render_messages(
     item: Item, condition: str, templates: dict[str, Any]
 ) -> list[dict[str, str]]:
@@ -22,11 +27,37 @@ def render_messages(
     The engine applies each model's own chat template to these messages, so this function
     must not add model-specific tokens.
     """
-    raise NotImplementedError("TODO: compose messages from prompts/templates.yaml")
+    messages: list[dict[str, str]] = []
+
+    system = templates.get("system")
+    if system:
+        messages.append({"role": "system", "content": system.strip()})
+
+    task_instruction = templates["task_instructions"][item.task]
+    question_block = f"Question:\n{item.question}"
+
+    if condition == "two_pass":
+        format_block = templates["two_pass"]["pass1"]
+    else:
+        format_block = templates["format_blocks"][condition]
+
+    user_content = _join_parts([task_instruction, question_block, format_block])
+    messages.append({"role": "user", "content": user_content})
+    return messages
 
 
 def render_two_pass_followup(
     item: Item, pass1_output: str, templates: dict[str, Any]
 ) -> list[dict[str, str]]:
     """Messages for pass 2 of the two-pass reference: format the pass-1 output as JSON."""
-    raise NotImplementedError("TODO: compose pass-2 messages (templates['two_pass']['pass2'])")
+    messages: list[dict[str, str]] = []
+
+    system = templates.get("system")
+    if system:
+        messages.append({"role": "system", "content": system.strip()})
+
+    pass2_template = templates["two_pass"]["pass2"]
+    user_content = pass2_template.format(pass1_output=pass1_output)
+
+    messages.append({"role": "user", "content": user_content.strip()})
+    return messages
