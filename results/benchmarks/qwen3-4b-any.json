@@ -1,9 +1,12 @@
 {
   "model": "qwen3-4b",
+  "task": "gsm8k",
   "whitespace": "any",
   "n_items": 128,
-  "placeholder_prompts": true,
-  "measured_at": "2026-11-29T20:03:47+00:00",
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.039,
+  "measured_at": "2026-11-30T02:47:47+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -18,7 +21,8 @@
     "max_model_len": 4096,
     "engine_kwargs": {
       "max_num_seqs": 64,
-      "max_num_batched_tokens": 4096
+      "max_num_batched_tokens": 4096,
+      "kv_cache_memory_bytes": 1610612736
     },
     "structured_outputs": {
       "backend": "xgrammar",
@@ -29,46 +33,57 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 33.64,
-      "gens_per_s": 3.804,
-      "output_tokens_per_s": 880.5,
-      "mean_output_tokens": 231.4,
-      "truncated_rate": 0.016,
+      "wall_s": 32.04,
+      "gens_per_s": 3.995,
+      "output_tokens_per_s": 701.4,
+      "mean_output_tokens": 175.6,
+      "truncated_rate": 0.008,
       "max_ws_run": 6,
       "ws_runaway_rate": 0.0,
-      "ws_runaway_truncated": 0
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.977,
+      "top_answer_share": 0.039
     },
     "enforced_ra": {
-      "wall_s": 36.74,
-      "gens_per_s": 3.483,
-      "output_tokens_per_s": 746.5,
-      "mean_output_tokens": 214.3,
-      "truncated_rate": 0.023,
-      "max_ws_run": 6196,
-      "ws_runaway_rate": 0.016,
-      "ws_runaway_truncated": 2,
-      "schema_valid_rate": 1.0,
-      "order_compliant_rate": 1.0,
-      "example": "{\n  \"reasoning\": \"Stella and Twinkle start filling the truck at a rate of 250 blocks per hour per person. Together, they fill at a rate of:\\n\\n250 blocks/hour/person × 2 people = 500 blocks/hour.\\n\\nThey work for 4 hours, so the number of blocks they fill in that time is:\\n\\n500 blocks/hour × 4 hour"
-    },
-    "enforced_ar": {
-      "wall_s": 77.26,
-      "gens_per_s": 1.657,
-      "output_tokens_per_s": 574.2,
-      "mean_output_tokens": 346.6,
-      "truncated_rate": 0.062,
+      "wall_s": 31.3,
+      "gens_per_s": 4.089,
+      "output_tokens_per_s": 694.3,
+      "mean_output_tokens": 169.8,
+      "truncated_rate": 0.008,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "example": "{\n  \"answer\": \"fmt\",\n  \"reasoning\": \"The truck has a capacity of 6000 stone blocks.\\n\\nStella and Twinkle each work at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours initially, so in that time they fill: 500 blocks/hour × 4 hours = 2000"
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.961,
+      "top_answer_share": 0.039,
+      "example": "{\"reasoning\": \"Stella and Twinkle each fill blocks at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour.\\n\\nThey work for 4 hours initially, so in that time they fill: 500 blocks/hour × 4 hours = 2000 blocks.\\n\\nThe truck has a capacity of 6000 blocks, so the remai",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 77.08,
+      "gens_per_s": 1.661,
+      "output_tokens_per_s": 689.1,
+      "mean_output_tokens": 415.0,
+      "truncated_rate": 0.219,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.219,
+      "train_accuracy": 0.352,
+      "top_answer_share": 0.07,
+      "example": "{\"answer\": \"6\", \"reasoning\": \"Stella and Twinkle each fill at a rate of 250 blocks per hour, so together they fill 250 + 250 = 500 blocks per hour. For the first 4 hours, they fill 4 * 500 = 2000 blocks. The truck has a capacity of 6000 blocks, so remaining blocks to fill are 6000 - 2000 = 4000 bloc",
+      "malformed_example": null
     }
   },
-  "seconds_per_generation": 0.3845,
+  "seconds_per_generation": 0.3656,
   "projection_hours": {
-    "main": 1.31,
-    "topup": 0.79
+    "main": 1.24,
+    "topup": 0.75
   },
   "structured_outputs": {
     "backend": "xgrammar",

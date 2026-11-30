@@ -4,5 +4,6 @@ source: null                # TODO(data owners): build per Wei et al. or use a p
 n_items: 500                # fixed-seed sample
 sample_seed: 6180           # TODO(data owners): confirm before freezing data/processed/
 answer_type: string
+json_answer_types: [string]   # string only (team decision, Nov 29)
 scoring: exact_match_string # case-insensitive, whitespace-stripped (normalization pre-registered in src/brace/scoring/extract.py)
 neutral_key_items: 200

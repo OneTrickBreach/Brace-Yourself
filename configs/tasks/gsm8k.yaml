@@ -8,6 +8,7 @@ source:
   local_file: data/raw/gsm8k/main/test-00000-of-00001.parquet   # used if present, else HF
 n_items: 1319               # full test set, frozen in data/processed/gsm8k.jsonl
 answer_type: number         # gold = the number after "####" in the GSM8K solution, commas removed
+json_answer_types: [string, number]   # JSON answer may be "18" or 18 (team decision, Nov 29)
 scoring: exact_match_numeric
 neutral_key_items: 300      # drawn from inside first_wave (PLAN.md)
 license: MIT

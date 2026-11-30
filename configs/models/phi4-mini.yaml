@@ -1,7 +1,7 @@
 # Phi-4-mini-instruct (3.8B).
 name: phi4-mini
 hf_id: microsoft/Phi-4-mini-instruct
-revision: null              # TODO(pilot): pin the exact commit hash
+revision: cfbefacb99257ffa30c83adab238a50856ac3083  # pinned Nov 29: the build benchmarked
 dtype: bfloat16
 quantization: null
 max_model_len: 4096
@@ -10,10 +10,3 @@ gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cach
 license: MIT
 gated: false
 run_priority: 2
-
-# Enforced-JSON whitespace (PLAN.md rule: lowest enforced truncation on the benchmark).
-# With free or capped whitespace Phi drifts into runaway whitespace (A->R truncation 66% /
-# 23% on GSM8K train); compact JSON truncates 0% (results/benchmarks/phi4-mini-*.json).
-structured_outputs:
-  disable_any_whitespace: true
-  max_whitespace: null

@@ -5,7 +5,7 @@
     python scripts/run_generation.py --experiment main --model qwen3-4b   # one model per process
 
 Re-running the same command resumes: finished generations are never redone.
-HF_TOKEN (for the gated Gemma and Llama models) is read from .env.
+HF_TOKEN (for the gated Gemma model) is read from .env.
 """
 
 from __future__ import annotations

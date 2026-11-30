@@ -89,13 +89,13 @@ cd Brace-Yourself
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"        # core + tests
 pip install -e ".[gen]"        # + vLLM (Linux/WSL2 + CUDA only)
-cp .env.example .env           # add HF_TOKEN (Gemma and Llama are gated)
+cp .env.example .env           # add HF_TOKEN (Gemma is gated)
 pytest                         # all green = configs are consistent
 ```
 
 Under WSL2, keep the **HF cache** on the Linux filesystem (the default `~/.cache/huggingface` is fine), not under `/mnt/c` or `/mnt/d`: loading weights from there is much slower. Running the code itself from the Windows checkout (`/mnt/d/...`) with a Linux venv works fine.
 
-Before the main runs, measure each model with `python scripts/benchmark.py --model <name>` (throughput, key order, truncation, runaway whitespace). Then `--whitespace-table` picks each model's enforced-JSON whitespace setting and `--summary` gives the Dec 1 gate verdict (PLAN.md).
+Before the main runs, measure each model with `python scripts/benchmark.py --model <name>` (throughput, key order, truncation, runaway whitespace). Then `--whitespace-table` compares the enforced-JSON whitespace settings (one setting for all models, PLAN.md) and `--summary` gives the Dec 1 gate verdict.
 
 ## Pipeline
 
@@ -117,9 +117,10 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 | `analysis/stats.py`: Wilson CI, exact McNemar, Holm | Done and tested |
 | GSM8K builder, subset id lists, `prepare_data.py` | Done (`data/processed/gsm8k*.json*`) |
 | Fake generations + expected scores, synthetic scored data (`tests/fixtures/`) | Done |
-| Last Letter / Sports builders | Lane A (Pranav / Vivek) |
-| `prompts.py` + `prompts/templates.yaml` wording | Lane B (Vivek) |
-| `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2) with Qwen and stand-in prompts. Real pilot waits for `prompts.py`. |
+| Sports builder (`data/processed/sports_understanding.jsonl`) | Done (Vivek, PR #3) |
+| Last Letter builder | Lane A (Pranav) |
+| `prompts.py` + `prompts/templates.yaml` wording | Done (Vivek, PR #3/#4); frozen at the pilot |
+| `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2). All 4 models benchmarked with the final prompts on GSM8K and Sports (`results/benchmarks/`). |
 | `scoring/extract.py` + `scoring/metrics.py` | Lane C (Pranav) |
 | TOST, mixed-effects model, plots | Lane C (Vivek) |
 

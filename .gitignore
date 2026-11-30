@@ -87,3 +87,6 @@ reports/**/*.toc
 Thumbs.db
 desktop.ini
 ~$*
+
+# Per-item benchmark outputs (inspection only; the summaries next to them are committed)
+results/benchmarks/outputs/

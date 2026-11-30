@@ -1,15 +1,22 @@
 # Gemma-3-4B-it. Multimodal checkpoint, used text-only here.
 name: gemma3-4b
 hf_id: google/gemma-3-4b-it
-revision: null              # TODO(pilot): pin the exact commit hash
+revision: 093f9f388b31de276ce2de164bdc2081324b9767  # pinned Nov 29 (main at the time)
 dtype: bfloat16
 quantization: null
 max_model_len: 4096
-gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cache from measured free memory
-                              # (the Windows display shares this 12 GB GPU, so a fixed 0.90 over-asks)
+gpu_memory_utilization: 0.85  # with kv_cache_memory_bytes (below) this is only vLLM's startup check that
+                              # this much is free; its 0.92 default fails (the display holds ~1.2 GiB)
 license: Gemma Terms of Use
 gated: true                 # accept the license on Hugging Face and set HF_TOKEN in .env
 run_priority: 1
 notes: >
-  Text-only use. If VRAM is tight on 12 GB, disable the image inputs in the engine
-  (e.g. vLLM's limit_mm_per_prompt) during the pilot.
+  Text-only use: image inputs are disabled (limit_mm_per_prompt image 0), so vLLM skips
+  multimodal memory profiling on the 12 GB GPU. Text prompts are handled the same either way.
+engine_kwargs:
+  limit_mm_per_prompt: {image: 0}
+  # 7.8 GiB of weights + a 1.23 GiB warmup peak: vLLM's automatic (extensible) KV sizing then
+  # leaves 0-0.1 GiB for the cache on 12 GB and refuses to start. A fixed KV budget, as vLLM's
+  # log suggests, fits (it reported 1.28 GiB as the most that fits). Memory/throughput only.
+  kv_cache_memory_bytes: 1073741824   # 1 GiB, ~0.3 GiB headroom for the Windows display
+  max_num_seqs: 32                    # KV, not this, limits concurrency at 1 GiB

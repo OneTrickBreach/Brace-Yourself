@@ -1,0 +1,92 @@
+{
+  "model": "llama31-8b",
+  "task": "gsm8k",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.039,
+  "measured_at": "2026-11-30T03:10:30+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "dtype": "float16",
+    "quantization": "awq",
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 25.0,
+      "gens_per_s": 5.12,
+      "output_tokens_per_s": 1151.5,
+      "mean_output_tokens": 224.9,
+      "truncated_rate": 0.023,
+      "max_ws_run": 5,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.062,
+      "train_accuracy": 0.789,
+      "top_answer_share": 0.042
+    },
+    "enforced_ra": {
+      "wall_s": 22.12,
+      "gens_per_s": 5.785,
+      "output_tokens_per_s": 750.4,
+      "mean_output_tokens": 129.7,
+      "truncated_rate": 0.008,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.766,
+      "top_answer_share": 0.039,
+      "example": "{\"reasoning\":\"When Stella and Twinkle work alone, they fill 2 * 250 = 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. This leaves 6000 - 2000 = 4000 blocks to be filled by the 8 people. Since 8 people can fill 8 * 250 = 2000 blocks per hour, they can fill the remaining 4000 blocks ",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 72.03,
+      "gens_per_s": 1.777,
+      "output_tokens_per_s": 1126.4,
+      "mean_output_tokens": 633.9,
+      "truncated_rate": 0.562,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.57,
+      "train_accuracy": 0.008,
+      "top_answer_share": 0.164,
+      "example": "{\"answer\":374,\"reasoning\":\"When Stella and Twinkle work alone, they fill 2 * 250 = 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. This leaves 6000 - 2000 = 4000 blocks to be filled. With 8 people working at the same rate, they fill 8 * 250 = 2000 blocks per hour. To fill the remai",
+      "malformed_example": "{\"answer\":\"Hannah spent a total of $6.00 on the ingredients. Since the pie serves 8 people, each serving cost $6.00 / 8 = $0.75.\",\"reasoning\":\"To find the cost per serving, we need to calculate the total cost of the ingredients and then divide by the number of servings. The total cost of the ingredi"
+    }
+  },
+  "seconds_per_generation": 0.3103,
+  "projection_hours": {
+    "main": 1.05,
+    "topup": 0.64
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

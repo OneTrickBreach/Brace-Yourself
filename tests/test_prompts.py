@@ -1,5 +1,6 @@
-
 """Tests for the Brace Yourself prompt-rendering functions."""
+
+import re
 
 from brace.config import load_prompt_templates
 from brace.data.tasks import Item
@@ -120,3 +121,29 @@ def test_conditions_differ_only_in_format_block():
             assert common_content == expected_common
             assert item.gold not in str(messages)
 
+
+
+def _words(text: str) -> list[str]:
+    return sorted(re.findall(r"[a-z_]+", text.lower()))
+
+
+def test_ra_and_ar_blocks_mirror_each_other():
+    """R→A and A→R use the same words, only reordered (prompts/README.md). Anything else,
+    such as a type instruction in one order only, would confound the order effect (H1, H3)."""
+    blocks = load_prompt_templates()["format_blocks"]
+    for ra, ar in [("free_ra", "free_ar"), ("prompted_ra", "prompted_ar"),
+                   ("enforced_ra", "enforced_ar"),
+                   ("enforced_ra_neutral", "enforced_ar_neutral")]:
+        assert blocks[ra] != blocks[ar]
+        assert _words(blocks[ra]) == _words(blocks[ar]), (ra, ar)
+
+
+def test_every_json_block_asks_for_strings():
+    """Every JSON prompt states the same value type, so no condition gets a type cue the
+    others lack. GSM8K's grammar also accepts numbers (PLAN.md); the prompt does not say so."""
+    t = load_prompt_templates()
+    json_blocks = {k: v for k, v in t["format_blocks"].items() if not k.startswith("free_")}
+    json_blocks["two_pass.pass2"] = t["two_pass"]["pass2"]
+    for name, text in json_blocks.items():
+        assert "string" in text, name
+        assert "data type" not in text and "number" not in text, name

@@ -210,7 +210,8 @@ def run_job(engine: Any, job: Job, items: list[Item], experiment: dict[str, Any]
 
     if job.passes == 1:
         todo = [it for it in items if (it.id, 1) not in done]
-        schema = load_schema(spec["schema"]) if spec.get("constraint") == "enforced" else None
+        schema = (load_schema(spec["schema"], job.task) if spec.get("constraint") == "enforced"
+                  else None)
         msgs = [prompts.render_messages(it, job.condition, templates) for it in todo]
         _generate_into(engine, path, job, 1, todo, msgs, decoding, schema, chunk_size, stats)
         return stats
@@ -224,7 +225,7 @@ def run_job(engine: Any, job: Job, items: list[Item], experiment: dict[str, Any]
     todo2 = [it for it in items if (it.id, 2) not in done]
     msgs2 = [prompts.render_two_pass_followup(it, pass1[it.id], templates) for it in todo2]
     p2 = spec["pass2"]
-    schema2 = load_schema(p2["schema"]) if p2.get("constraint") == "enforced" else None
+    schema2 = load_schema(p2["schema"], job.task) if p2.get("constraint") == "enforced" else None
     _generate_into(engine, path, job, 2, todo2, msgs2, decoding, schema2, chunk_size, stats)
     return stats
 

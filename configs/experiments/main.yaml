@@ -37,10 +37,11 @@ robustness:
     n_items: 300
 
 # Grammar constraint for `enforced` conditions (vLLM structured outputs + XGrammar).
-# Whitespace between JSON tokens is chosen PER MODEL (PLAN.md): the setting with the lowest
-# enforced truncation on `scripts/benchmark.py` (GSM8K train items), fixed at the Dec 1
-# freeze. This default caps each whitespace run at 8 characters; a model overrides it with
-# its own `structured_outputs` block (configs/models/). Evidence: results/benchmarks/.
+# Whitespace between JSON tokens: the SAME setting for every model (PLAN.md). Formatting
+# whitespace is free, but each run is capped at 8 characters. On GSM8K the cap never binds
+# (the longest run is 3), so outputs match vLLM's default; it only stops the runaway
+# whitespace seen when the grammar fought the model. Compact JSON is not neutral (it changed A->R on GSM8K and Sports).
+# Evidence: results/benchmarks/ (`python scripts/benchmark.py --whitespace-table`).
 structured_outputs:
   backend: xgrammar
   disable_any_whitespace: false   # true = compact JSON, no whitespace at all

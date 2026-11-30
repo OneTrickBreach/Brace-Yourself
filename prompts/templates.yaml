@@ -42,7 +42,7 @@ format_blocks:
     Return one JSON object with exactly two fields in this order:
     "answer" then "reasoning".
     Put your final answer in "answer" and your explanation in "reasoning".
-    Follow the required data types for each field. Do not include text outside the JSON object.
+    Both values must be strings. Do not include text outside the JSON object.
 
   enforced_ra: *json_ra
   enforced_ar: *json_ar

@@ -1,0 +1,89 @@
+{
+  "model": "qwen3-4b",
+  "task": "sports_understanding",
+  "whitespace": "ws8",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T02:59:00+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision_resolved": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096,
+      "kv_cache_memory_bytes": 1610612736
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": 8
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 14.53,
+      "gens_per_s": 8.81,
+      "output_tokens_per_s": 1235.2,
+      "mean_output_tokens": 140.2,
+      "truncated_rate": 0.0,
+      "max_ws_run": 4,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.672,
+      "top_answer_share": 0.727
+    },
+    "enforced_ra": {
+      "wall_s": 13.5,
+      "gens_per_s": 9.483,
+      "output_tokens_per_s": 1117.7,
+      "mean_output_tokens": 117.9,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.672,
+      "top_answer_share": 0.789,
+      "example": "{\"reasoning\": \"A bicycle kick is a type of football (soccer) goal-scoring move where a player kicks the ball with their foot while it is in motion, typically from a short distance. Freddie Freeman is a professional baseball player, not a footballer, and baseball does not involve bicycle kicks. There",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 11.28,
+      "gens_per_s": 11.349,
+      "output_tokens_per_s": 1110.4,
+      "mean_output_tokens": 97.8,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.633,
+      "top_answer_share": 0.703,
+      "example": "{\"answer\": \"no\", \"reasoning\": \"A bicycle kick is a type of football (soccer) goal-scoring move where a player kicks the ball with the inside of their foot, typically from a distance, and it is not used in baseball. Freddie Freeman is a professional baseball player, and in baseball, there is no such ",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.1024,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": 8
+  }
+}

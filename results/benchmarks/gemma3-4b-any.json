@@ -1,0 +1,96 @@
+{
+  "model": "gemma3-4b",
+  "task": "gsm8k",
+  "whitespace": "any",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.039,
+  "measured_at": "2026-11-30T03:19:10+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "google/gemma-3-4b-it",
+    "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "revision_resolved": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 4096,
+      "limit_mm_per_prompt": {
+        "image": 0
+      },
+      "kv_cache_memory_bytes": 1073741824
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 38.42,
+      "gens_per_s": 3.331,
+      "output_tokens_per_s": 754.9,
+      "mean_output_tokens": 226.6,
+      "truncated_rate": 0.008,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.922,
+      "top_answer_share": 0.039
+    },
+    "enforced_ra": {
+      "wall_s": 44.13,
+      "gens_per_s": 2.9,
+      "output_tokens_per_s": 651.2,
+      "mean_output_tokens": 224.5,
+      "truncated_rate": 0.055,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.062,
+      "train_accuracy": 0.859,
+      "top_answer_share": 0.042,
+      "example": "{\"reasoning\": \"Let $R$ be the rate at which Stella and Twinkle fill the truck, which is 250 blocks per hour per person. They work together for 4 hours, so the number of blocks filled in 4 hours is $4 \\times R \\times 2 = 4 \\times 250 \\times 2 = 2000$ blocks. After 4 hours, 6 more people join them, so",
+      "malformed_example": "{\"reasoning\": \"Let's calculate the total time Jasmine spends on activities after work. She commutes for 30 minutes, grocery shops for 30 minutes, picks up dry cleaning for 10 minutes, picks up the dog for 20 minutes, and cooks dinner for 90 minutes. The total time is 30 + 30 + 10 + 20 + 90 = 180 min"
+    },
+    "enforced_ar": {
+      "wall_s": 131.8,
+      "gens_per_s": 0.971,
+      "output_tokens_per_s": 497.4,
+      "mean_output_tokens": 512.2,
+      "truncated_rate": 0.305,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.305,
+      "train_accuracy": 0.109,
+      "top_answer_share": 0.067,
+      "example": "{\"answer\": 7, \"reasoning\": \"Stella and Twinkle fill the truck at a rate of 250 blocks per hour each, so together they fill at a rate of 500 blocks per hour. They work for 4 hours, so they fill 500 * 4 = 2000 blocks. Then 6 more people join, each filling at 250 blocks per hour, so they fill an additi",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.5583,
+  "projection_hours": {
+    "main": 1.9,
+    "topup": 1.14
+  },
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": null
+  }
+}

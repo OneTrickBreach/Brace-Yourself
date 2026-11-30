@@ -5,8 +5,11 @@ revision: cdbee75f17c01a7cc42f958dc650907174af0554   # verified on the GPU Nov 2
 dtype: bfloat16
 quantization: null
 max_model_len: 4096         # prompt + 2,048-token robustness budget fits comfortably
-gpu_memory_utilization: null  # vLLM >= 0.34: unset sizes the extensible KV cache from measured free memory
-                              # (the Windows display shares this 12 GB GPU, so a fixed 0.90 over-asks)
+gpu_memory_utilization: 0.85  # with kv_cache_memory_bytes this is only vLLM's startup free-memory check
+engine_kwargs:
+  # vLLM's automatic KV sizing is flaky this close to 12 GB: one start left 0.49 GiB, short of
+  # the 0.56 GiB one 4,096-token request needs. vLLM reported 1.91 GiB as the most that fits.
+  kv_cache_memory_bytes: 1610612736   # 1.5 GiB
 license: Apache-2.0
 gated: false
 run_priority: 1             # M1 schedule: Qwen and Gemma run first
