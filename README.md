@@ -117,9 +117,10 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 | `analysis/stats.py`: Wilson CI, exact McNemar, Holm | Done and tested |
 | GSM8K builder, subset id lists, `prepare_data.py` | Done (`data/processed/gsm8k*.json*`) |
 | Fake generations + expected scores, synthetic scored data (`tests/fixtures/`) | Done |
-| Last Letter / Sports builders | Lane A (Pranav / Vivek) |
-| `prompts.py` + `prompts/templates.yaml` wording | Lane B (Vivek) |
-| `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2) with Qwen and stand-in prompts. Real pilot waits for `prompts.py`. |
+| Sports builder (`data/processed/sports_understanding.jsonl`) | Done (Vivek, PR #3) |
+| Last Letter builder | Lane A (Pranav) |
+| `prompts.py` + `prompts/templates.yaml` wording | Done (Vivek, PR #3/#4); frozen at the pilot |
+| `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2). All 4 models benchmarked with the final prompts on GSM8K and Sports (`results/benchmarks/`). |
 | `scoring/extract.py` + `scoring/metrics.py` | Lane C (Pranav) |
 | TOST, mixed-effects model, plots | Lane C (Vivek) |
 

@@ -1,0 +1,88 @@
+{
+  "model": "llama31-8b",
+  "task": "sports_understanding",
+  "whitespace": "ws8",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T03:17:56+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "dtype": "float16",
+    "quantization": "awq",
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": false,
+      "max_whitespace": 8
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 9.61,
+      "gens_per_s": 13.322,
+      "output_tokens_per_s": 1643.6,
+      "mean_output_tokens": 123.4,
+      "truncated_rate": 0.0,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.68,
+      "top_answer_share": 0.531
+    },
+    "enforced_ra": {
+      "wall_s": 18.25,
+      "gens_per_s": 7.016,
+      "output_tokens_per_s": 582.5,
+      "mean_output_tokens": 83.0,
+      "truncated_rate": 0.008,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.008,
+      "train_accuracy": 0.672,
+      "top_answer_share": 0.559,
+      "example": "{\n  \"reasoning\": \"Freddie Freeman is a professional baseball player, not a soccer player. He is known for his skills in baseball, not soccer. Therefore, it is unlikely that he would be able to score a bicycle kick, a move typically associated with soccer players.\",\n  \"answer\": \"no\"\n}",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 7.47,
+      "gens_per_s": 17.143,
+      "output_tokens_per_s": 1106.0,
+      "mean_output_tokens": 64.5,
+      "truncated_rate": 0.0,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.523,
+      "top_answer_share": 0.953,
+      "example": "{\n  \"answer\": \"no\",\n  \"reasoning\": \"Freddie Freeman is a professional baseball player, not a soccer player, so it's unlikely he would be known for scoring bicycle kicks.\"\n}",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.092,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": false,
+    "max_whitespace": 8
+  }
+}

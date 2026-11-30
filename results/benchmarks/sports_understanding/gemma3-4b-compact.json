@@ -1,0 +1,92 @@
+{
+  "model": "gemma3-4b",
+  "task": "sports_understanding",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T03:33:39+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "google/gemma-3-4b-it",
+    "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "revision_resolved": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 4096,
+      "limit_mm_per_prompt": {
+        "image": 0
+      },
+      "kv_cache_memory_bytes": 1073741824
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 8.89,
+      "gens_per_s": 14.399,
+      "output_tokens_per_s": 1042.9,
+      "mean_output_tokens": 72.4,
+      "truncated_rate": 0.0,
+      "max_ws_run": 2,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.742,
+      "top_answer_share": 0.594
+    },
+    "enforced_ra": {
+      "wall_s": 8.34,
+      "gens_per_s": 15.344,
+      "output_tokens_per_s": 858.7,
+      "mean_output_tokens": 56.0,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.695,
+      "top_answer_share": 0.516,
+      "example": "{\"reasoning\":\". Freddie Freeman is a baseball player, and a bicycle kick is a soccer move. It is highly implausible that a baseball player would score a bicycle kick.\",\"answer\":\"no\"}",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 7.0,
+      "gens_per_s": 18.281,
+      "output_tokens_per_s": 903.1,
+      "mean_output_tokens": 49.4,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.055,
+      "train_accuracy": 0.664,
+      "top_answer_share": 0.529,
+      "example": "{\"answer\":\": no\",\"reasoning\":\": Freddie Freeman is a baseball player, and a bicycle kick is a soccer move. It's highly improbable for a baseball player to score with a bicycle kick.\"}",
+      "malformed_example": "{\"answer\":\": no\",\"reasoning\":\": Freddie Freeman is a baseball player, and a bicycle kick is a soccer move. It's highly improbable for a baseball player to score with a bicycle kick.\"}"
+    }
+  },
+  "seconds_per_generation": 0.0631,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

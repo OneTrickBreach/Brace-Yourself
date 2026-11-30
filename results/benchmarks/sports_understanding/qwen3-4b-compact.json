@@ -1,0 +1,89 @@
+{
+  "model": "qwen3-4b",
+  "task": "sports_understanding",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T02:57:53+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision_resolved": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096,
+      "kv_cache_memory_bytes": 1610612736
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 13.81,
+      "gens_per_s": 9.269,
+      "output_tokens_per_s": 1292.0,
+      "mean_output_tokens": 139.4,
+      "truncated_rate": 0.0,
+      "max_ws_run": 4,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.664,
+      "top_answer_share": 0.734
+    },
+    "enforced_ra": {
+      "wall_s": 11.52,
+      "gens_per_s": 11.115,
+      "output_tokens_per_s": 1069.3,
+      "mean_output_tokens": 96.2,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.688,
+      "top_answer_share": 0.773,
+      "example": "{\"reasoning\":\"Heat is a form of energy transfer due to temperature difference, and it occurs through conduction, convection, and radiation. The statement 'Freddie Freeman scored a bicycle kick' refers to a baseball player performing a bicycle kick, which is a type of soccer move. In baseball, player",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 10.99,
+      "gens_per_s": 11.649,
+      "output_tokens_per_s": 1184.3,
+      "mean_output_tokens": 101.7,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.711,
+      "top_answer_share": 0.547,
+      "example": "{\"answer\":\"No\",\"reasoning\":\"A bicycle kick is a type of football (soccer) goal-scoring move where a player kicks the ball with the inside of their foot, typically from a distance, and it is not used in baseball. Freddie Freeman is a professional baseball player, and in baseball, there is no such thi",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.0946,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

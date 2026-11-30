@@ -1,9 +1,12 @@
 {
   "model": "llama31-8b",
+  "task": "gsm8k",
   "whitespace": "any",
   "n_items": 128,
   "placeholder_prompts": false,
-  "measured_at": "2026-11-29T23:14:22+00:00",
+  "prompt_version": 1,
+  "gold_majority_share": 0.039,
+  "measured_at": "2026-11-30T03:07:43+00:00",
   "decoding": {
     "temperature": 0.0,
     "max_tokens": 1024,
@@ -29,62 +32,61 @@
   },
   "conditions": {
     "free_ra": {
-      "wall_s": 23.91,
-      "gens_per_s": 5.353,
-      "output_tokens_per_s": 1204.4,
-      "mean_output_tokens": 225.0,
+      "wall_s": 25.15,
+      "gens_per_s": 5.089,
+      "output_tokens_per_s": 1144.5,
+      "mean_output_tokens": 224.9,
       "truncated_rate": 0.023,
-      "max_ws_run": 3,
+      "max_ws_run": 5,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
-      "malformed_rate": 0.047,
-      "train_accuracy": 0.82,
-      "top_answer_share": 0.041
+      "malformed_rate": 0.062,
+      "train_accuracy": 0.789,
+      "top_answer_share": 0.042
     },
     "enforced_ra": {
-      "wall_s": 12.3,
-      "gens_per_s": 10.408,
-      "output_tokens_per_s": 1329.6,
-      "mean_output_tokens": 127.8,
-      "truncated_rate": 0.0,
+      "wall_s": 21.27,
+      "gens_per_s": 6.017,
+      "output_tokens_per_s": 831.9,
+      "mean_output_tokens": 138.2,
+      "truncated_rate": 0.008,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.008,
-      "train_accuracy": 0.609,
-      "example": "{\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Then, we calculate the remaining blocks to be filled. After that, we divide the remaining blocks by the rate of 8 people to find the time it takes to fill the remaining blocks.\",\n  \"answer\": \"4\"\n",
-      "malformed_example": "{\n  \"reasoning\": \"Jasmine gets off of work at 4:00 pm. It will take her 30 minutes to commute home, so she will arrive home at 4:30 pm. Then, she will spend 30 minutes grocery shopping, so she will be done at 5:00 pm. After that, she will spend 10 minutes picking up the dry cleaning, so she will be ",
-      "top_answer_share": 0.039
+      "malformed_rate": 0.023,
+      "train_accuracy": 0.625,
+      "top_answer_share": 0.04,
+      "example": "{\n  \"reasoning\": \"First, we calculate the total number of blocks Stella and Twinkle can fill in 4 hours. Then, we calculate the remaining blocks that need to be filled by the 8 people. Finally, we divide the remaining blocks by the rate of 8 people to find the time it takes to fill the remaining blo",
+      "malformed_example": "{\n  \"reasoning\": \"First, we need to calculate the total number of weasels and rabbits caught by the foxes in 3 weeks. Each fox catches 4 weasels and 2 rabbits per week. Since there are 3 foxes, the total number of weasels caught per week is 3 * 4 = 12 and the total number of rabbits caught per week "
     },
     "enforced_ar": {
-      "wall_s": 73.85,
-      "gens_per_s": 1.733,
-      "output_tokens_per_s": 1313.8,
-      "mean_output_tokens": 758.0,
-      "truncated_rate": 0.695,
+      "wall_s": 79.79,
+      "gens_per_s": 1.604,
+      "output_tokens_per_s": 1198.7,
+      "mean_output_tokens": 747.2,
+      "truncated_rate": 0.68,
       "max_ws_run": 3,
       "ws_runaway_rate": 0.0,
       "ws_runaway_truncated": 0,
       "schema_valid_rate": 1.0,
       "order_compliant_rate": 1.0,
-      "malformed_rate": 0.703,
-      "train_accuracy": 0.117,
+      "malformed_rate": 0.695,
+      "train_accuracy": 0.102,
+      "top_answer_share": 0.051,
       "example": "{\n  \"answer\": \"8\",\n  \"reasoning\": \"Initially, Stella and Twinkle fill the truck at a rate of 500 blocks per hour. In 4 hours, they fill 4 * 500 = 2000 blocks. The remaining capacity is 6000 - 2000 = 4000 blocks. With the help of 6 more people, the total rate becomes 500 + 6 * 250 = 2000 blocks per h",
-      "malformed_example": "{\n  \"answer\": \"6:30 pm\",\n  \"reasoning\": \"Jasmine gets off of work at 4:00 pm. Adding the 30 minutes commute home, she will arrive home at 4:30 pm. Adding the 30 minutes grocery shopping, she will be done at 5:00 pm. Adding the 10 minutes to pick up the dry cleaning, she will be done at 5:10 pm. Addi",
-      "top_answer_share": 0.053
+      "malformed_example": "{\n  \"answer\": \"6:30 pm\",\n  \"reasoning\": \"Jasmine gets off of work at 4:00 pm. Adding the commute time of 30 minutes, she will arrive home at 4:30 pm. Then, adding the grocery shopping time of 30 minutes, she will arrive at the grocery store at 5:00 pm and return home at 5:30 pm. After that, she will"
     }
   },
-  "seconds_per_generation": 0.2866,
+  "seconds_per_generation": 0.3287,
   "projection_hours": {
-    "main": 0.97,
-    "topup": 0.59
+    "main": 1.12,
+    "topup": 0.67
   },
   "structured_outputs": {
     "backend": "xgrammar",
     "disable_any_whitespace": false,
     "max_whitespace": null
-  },
-  "top_answer_share_backfilled": "computed from outputs/ of this same run (Nov 29)"
+  }
 }

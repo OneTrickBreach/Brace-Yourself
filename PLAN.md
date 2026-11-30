@@ -33,12 +33,12 @@ These decisions are locked.
 - Every 300-item robustness check reuses those same 300 GSM8K items. The sampled-seed check uses temperature 0.7.
 - Prompt wording is drafted on GSM8K *train* items and made-up examples, never on test items. The pilot's test items are only for checking throughput, key order and the extractor, not for tuning wording.
 - **Enforced-JSON whitespace is the same for every model.** Formatting whitespace is allowed, but each whitespace run is capped at 8 characters (`ws8`). This replaces the per-model rule from Nov 29: one setting removes a per-model confound.
-  - Once GSM8K answers could be numbers, free whitespace gave no runaway in any model, so the cap never binds on GSM8K and outputs match vLLM's default.
-  - The cap still guards the string-answer tasks against the runaway we saw when the grammar fought the model.
-  - Compact JSON hurt A→R accuracy in all four models. Llama, for example, wrote `374` as the answer to almost every question.
-  - `python scripts/benchmark.py --whitespace-table` shows the evidence (GSM8K *train* items). How much results depend on the whitespace setting is a finding for the paper.
+  - Once GSM8K answers could be numbers, free whitespace gave no runaway in any model. On GSM8K and on Sports (string-only answers) the longest whitespace run is 3, so the cap never binds and outputs match vLLM's default.
+  - The cap still guards against the runaway we saw when the grammar fought the model. Last Letter gets the same check once its data exists.
+  - Compact JSON is not neutral. On GSM8K it hurt A→R accuracy in all four models; Llama, for example, wrote `374` as the answer to almost every question. On Sports it shifted A→R answers toward "yes".
+  - `python scripts/benchmark.py --whitespace-table [--task sports_understanding]` shows the evidence, on non-test items only (GSM8K train; BIG-bench Sports items not in BBH). How much results depend on the whitespace setting is a finding for the paper.
 
-**How the answer type is applied.** Always load a schema with its task: `load_schema(name, task)`. That's true for the engine's constraint, for the schema text shown in prompts, and for scoring. The answer field then gets the task's type, so all three agree. A JSON number has to be turned into a string before normalising (for example `str(18)`). Two GSM8K fixtures now have numeric answers to check this.
+**How the answer type is applied.** Always load a schema with its task: `load_schema(name, task)`, both for the engine's constraint and for scoring. The answer field then gets the task's type, so the two agree. A JSON number has to be turned into a string before normalising (for example `str(18)`). Two GSM8K fixtures now have numeric answers to check this. The prompts ask for strings in every JSON condition (v1), so no condition gets a different type cue. The GSM8K grammar still accepts a number, because Gemma writes one in A→R anyway (87 of 90 outputs on train items).
 
 Why it matters: on the GPU test, models wrote GSM8K answers as JSON numbers. A string-only grammar pushed them into junk such as `{"answer": "fmt", ...}`. That's valid JSON with no answer, so it's neither a parse failure nor a wrong answer.
 
@@ -83,7 +83,7 @@ Each lane lists what it needs to start. Everything it needs exists after Day 0 o
 ### Lane B: generation harness (no data needed beyond `gsm8k.jsonl`)
 | Owner | Task | Done when |
 |---|---|---|
-| **Vivek** | `prompts.py` + wording in `prompts/templates.yaml`, for all conditions including two-pass. Runs on Windows, no GPU. | Every condition renders a sensible prompt for a GSM8K item; a unit test checks only the format block differs between conditions. **Done Nov 29 (PR #3); follow-up wording PR #4 in review.** |
+| **Vivek** | `prompts.py` + wording in `prompts/templates.yaml`, for all conditions including two-pass. Runs on Windows, no GPU. | Every condition renders a sensible prompt for a GSM8K item; a unit test checks only the format block differs between conditions. **Done Nov 29 (PR #3); wording v1 merged Nov 29 (PR #4). PR #5 makes the A→R JSON block say "strings" like R→A, and tests that R→A and A→R blocks mirror each other.** |
 | **Ishan** | `engine.py` (vLLM + structured outputs/XGrammar) + `runner.py` loop + `*.meta.json` sidecar. Runs in WSL2 on the GPU. | `run_generation.py --experiment pilot` runs end to end on Qwen and writes records in the [generations format](results/README.md). **Done Nov 29 (PR #2):** verified on the GPU (all 10 conditions, two-pass, resume). All 4 models are benchmarked with the real prompts. |
 
 The two halves meet at `brace.prompts.render_messages(item, condition, templates)` and `render_two_pass_followup(item, pass1_output, templates)`. Both signatures are already fixed in the scaffold (`src/brace/prompts.py`), so the halves can be built apart from day 1.
@@ -96,9 +96,9 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
 - [ ] **Pilot (Dec 1):** 155 generations per model. Check that keys come out in schema order, check throughput and VRAM, then apply the gate. `python scripts/benchmark.py --model <m>` measures each model; `--summary` gives the gate verdict.
-  - Estimate from all 4 models with the real prompts (Nov 29): about 4.7 GPU-hours for `main` and 7.5 with the top-up. That's well inside Dec 8, so the gate should allow the top-up.
+  - Estimate from all 4 models with the final prompts (v1, Nov 29): about 4.8 GPU-hours for `main` and 7.6 with the top-up. That's well inside Dec 8, so the gate should allow the top-up.
   - Models are ready: the HF token works, Gemma is accessible, and Llama is pinned to HF's AWQ INT4 build. Gemma and Qwen use a fixed KV-cache size to fit on 12 GB.
-  - Re-run `scripts/benchmark.py` once the prompt wording is final (PR #4).
+  - **For scoring and the headline figure:** many GSM8K A→R outputs hit the 1,024-token cap (Qwen 22%, Gemma 30%, Llama 66% on train items), under every whitespace setting. The model commits to an answer, works out a different one, then loops trying to reconcile them. The committed answer was right in 1 of 151 such outputs. So in A→R the `truncated` bucket is mostly wrong early answers, an order effect rather than a format failure; the lenient re-score shows this, and the error audit should code them as premature commitment. Details: `results/benchmarks/README.md`.
 - [ ] **Extractor check (Dec 1):** Pranav hand-checks 50 pilot outputs and reports the extractor's accuracy.
 - [ ] **Freeze prompts, extractor and scoring (Dec 1).** Nobody looks at main-run accuracy before this.
 - [ ] **Qwen + Gemma, full `main`** (Dec 1–3): 500-first, including neutral-key. Enough for M2.

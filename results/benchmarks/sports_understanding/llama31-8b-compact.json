@@ -1,0 +1,88 @@
+{
+  "model": "llama31-8b",
+  "task": "sports_understanding",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T03:16:58+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "dtype": "float16",
+    "quantization": "awq",
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 9.65,
+      "gens_per_s": 13.263,
+      "output_tokens_per_s": 1636.4,
+      "mean_output_tokens": 123.4,
+      "truncated_rate": 0.0,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.68,
+      "top_answer_share": 0.531
+    },
+    "enforced_ra": {
+      "wall_s": 8.1,
+      "gens_per_s": 15.796,
+      "output_tokens_per_s": 1057.3,
+      "mean_output_tokens": 66.9,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.703,
+      "top_answer_share": 0.602,
+      "example": "{\"reasoning\":\"It is unlikely that Freddie Freeman scored a bicycle kick because Freddie Freeman is a professional baseball player, not a soccer player. Bicycle kicks are a type of goal scored in soccer.\",\"answer\":\"no\"}",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 6.5,
+      "gens_per_s": 19.702,
+      "output_tokens_per_s": 984.5,
+      "mean_output_tokens": 50.0,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.641,
+      "top_answer_share": 0.695,
+      "example": "{\"answer\":\"No\",\"reasoning\":\"Freddie Freeman is a first baseman in Major League Baseball, and bicycle kicks are typically associated with soccer players, making it unlikely for him to score one.\"}",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.0632,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}

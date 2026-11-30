@@ -1,0 +1,88 @@
+{
+  "model": "phi4-mini",
+  "task": "sports_understanding",
+  "whitespace": "compact",
+  "n_items": 128,
+  "placeholder_prompts": false,
+  "prompt_version": 1,
+  "gold_majority_share": 0.523,
+  "measured_at": "2026-11-30T03:05:56+00:00",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 6180
+  },
+  "engine": {
+    "hf_id": "microsoft/Phi-4-mini-instruct",
+    "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "revision_resolved": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_model_len": 4096,
+    "engine_kwargs": {
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 4096
+    },
+    "structured_outputs": {
+      "backend": "xgrammar",
+      "disable_any_whitespace": true,
+      "max_whitespace": null
+    },
+    "structured_outputs_api": "structured_outputs"
+  },
+  "conditions": {
+    "free_ra": {
+      "wall_s": 7.93,
+      "gens_per_s": 16.144,
+      "output_tokens_per_s": 1396.7,
+      "mean_output_tokens": 86.5,
+      "truncated_rate": 0.0,
+      "max_ws_run": 3,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.547,
+      "top_answer_share": 0.555
+    },
+    "enforced_ra": {
+      "wall_s": 7.06,
+      "gens_per_s": 18.128,
+      "output_tokens_per_s": 1103.2,
+      "mean_output_tokens": 60.9,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.562,
+      "top_answer_share": 0.633,
+      "example": "{\"reasoning\":\"A bicycle kick is a type of goal scored in soccer, not baseball, and Freddie Freeman is a baseball player, not a soccer player. Therefore, the statement is not plausible.\",\"answer\":\"no\"}",
+      "malformed_example": null
+    },
+    "enforced_ar": {
+      "wall_s": 5.26,
+      "gens_per_s": 24.319,
+      "output_tokens_per_s": 1087.9,
+      "mean_output_tokens": 44.7,
+      "truncated_rate": 0.0,
+      "max_ws_run": 1,
+      "ws_runaway_rate": 0.0,
+      "ws_runaway_truncated": 0,
+      "schema_valid_rate": 1.0,
+      "order_compliant_rate": 1.0,
+      "malformed_rate": 0.0,
+      "train_accuracy": 0.484,
+      "top_answer_share": 0.555,
+      "example": "{\"answer\":\"no\",\"reasoning\":\"A bicycle kick is a type of goal scored in soccer, not baseball, and Freddie Freeman is a baseball player, not a soccer player.\"}",
+      "malformed_example": null
+    }
+  },
+  "seconds_per_generation": 0.0527,
+  "structured_outputs": {
+    "backend": "xgrammar",
+    "disable_any_whitespace": true,
+    "max_whitespace": null
+  }
+}
