@@ -1,6 +1,11 @@
 # Last Letter Concatenation: symbolic reasoning (Wei et al., 2022) [ref 9].
 name: last_letter
-source: null                # TODO(data owners): build per Wei et al. or use a published release; record which in data/README.md
+source:
+  type: synthetic
+  method: fixed_word_bank
+  generator: src/brace/data/tasks.py
+  reference: Wei et al. (2022), Last Letter Concatenation task
+  word_count_range: [4, 6]              # TODO(data owners): build per Wei et al. or use a published release; record which in data/README.md
 n_items: 500                # fixed-seed sample
 sample_seed: 6180           # TODO(data owners): confirm before freezing data/processed/
 answer_type: string
