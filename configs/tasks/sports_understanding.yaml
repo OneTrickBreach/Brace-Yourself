@@ -16,6 +16,18 @@ scoring: exact_match_label
 neutral_key_items: 0        # not part of the neutral-key subset
 license: MIT                # BIG-Bench Hard repo license
 
+# Benchmark-only items (scripts/benchmark.py --task sports_understanding): the full BIG-bench
+# task minus every sentence that is in BBH, so the whitespace check never touches a test
+# item. BBH has no train split; this plays the role GSM8K's train split plays there.
+# 1,000 examples → 738 unique sentences not in BBH (376 plausible, 362 implausible).
+dev_source:
+  repo: https://github.com/google/BIG-bench
+  path: bigbench/benchmark_tasks/sports_understanding/task.json
+  commit: 092b196c1f8f14a54bbc62f24759d43bde46dd3b   # main on 2026-11-29
+  sha256: 925617612d19ca02d7b13bfb263300cc13701dca8851151a77be8ce986feadab
+  local_file: data/raw/sports_understanding/bigbench_full/task.json   # fetched if missing
+  license: Apache-2.0
+
 # Ceiling rule (M1 §3): if any model scores > 95% in free text, H4 is untestable for
 # that model; we then add a harder classification subtask.
 ceiling_threshold: 0.95
