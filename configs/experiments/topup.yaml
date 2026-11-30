@@ -21,7 +21,7 @@ decoding:
 # Whitespace between JSON tokens: the SAME setting for every model (PLAN.md). Formatting
 # whitespace is free, but each run is capped at 8 characters. On GSM8K the cap never binds
 # (the longest run is 3), so outputs match vLLM's default; it only stops the runaway
-# whitespace seen when the grammar fought the model. Compact JSON hurt A->R in all 4 models.
+# whitespace seen when the grammar fought the model. Compact JSON is not neutral (it changed A->R on GSM8K and Sports).
 # Evidence: results/benchmarks/ (`python scripts/benchmark.py --whitespace-table`).
 structured_outputs:
   backend: xgrammar
