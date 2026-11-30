@@ -36,7 +36,7 @@ format_blocks:
     Return one JSON object with exactly two fields in this order:
     "reasoning" then "answer".
     Put your explanation in "reasoning" and your final answer in "answer".
-    Follow the required data types for each field. Do not include text outside the JSON object.
+    Both values must be strings. Do not include text outside the JSON object.
 
   prompted_ar: &json_ar >
     Return one JSON object with exactly two fields in this order:
