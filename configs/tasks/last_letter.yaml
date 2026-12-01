@@ -10,5 +10,5 @@ n_items: 500                # fixed-seed sample
 sample_seed: 6180
 answer_type: string
 json_answer_types: [string]   # string only (team decision, Nov 29)
-scoring: exact_match_string # case-insensitive, whitespace-stripped (normalization pre-registered in src/brace/scoring/extract.py)
+scoring: exact_match_string # case-insensitive, whitespace-stripped; separated single letters ("R-E-R-E") are joined (src/brace/scoring/extract.py)
 neutral_key_items: 200

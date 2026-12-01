@@ -17,6 +17,14 @@ from brace.scoring.extract import extract_answer, free_text_order, normalize
         ("18.0", "number", "18"),
         ('"rntet"', "string", "rntet"),
         ("RNTET.", "string", "rntet"),
+        # seen in the Last Letter pilot (Llama, Phi): separated single letters
+        ("R-E-R-E", "string", "rere"),
+        ("r e m o t e r", "string", "remoter"),
+        ("R, E, R, E", "string", "rere"),
+        ("r + e + r + e", "string", "rere"),
+        # words keep their spaces; labels are untouched
+        ("srde w", "string", "srde w"),
+        ("Y-E-S", "label", "y-e-s"),
     ],
 )
 def test_normalize(answer, answer_type, expected):
