@@ -1,47 +1,150 @@
-"""The common answer extractor, used for EVERY arm (M1 §3 "Prompt controls").
-
-One extractor with pre-registered normalisation scores all conditions, so differences
-between arms cannot come from different parsing. Validate it on 50 hand-checked items
-(data/annotations/) and report its accuracy before the main analysis (M1 §5).
-
-TODO(team): implement and FREEZE before any main-run results are looked at.
-"""
+"""Common answer extraction and normalization for all experiment conditions."""
 
 from __future__ import annotations
 
+import json
+import re
+from decimal import Decimal, InvalidOperation
 
-def extract_answer(output: str, condition: str, keys: dict[str, str] | None = None) -> str | None:
-    """Return the raw final answer string from one output, or ``None`` if there is none.
+STRIP = ' \t\n"\'`*.!,;:'
+NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+")
 
-    - JSON conditions: read ``obj[keys["answer"]]``. Invalid JSON gives ``None``, which is
-      scored as wrong.
-    - Free-text conditions: read the value after the ``Answer:`` marker of the matched
-      template.
-    """
-    raise NotImplementedError("TODO: common answer extractor")
+ANSWER_MARKER = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?\*{0,2}Answer[ \t]*:\*{0,2}[ \t]*")
+REASONING_MARKER = re.compile(r"(?im)^\s*Reasoning\s*:\s*")
+
+
+def _is_json_condition(condition: str) -> bool:
+    return (
+        condition.startswith(("prompted_", "enforced_"))
+        or condition in {"answer_only", "two_pass"}
+    )
+
+
+def extract_answer(
+    output: str,
+    condition: str,
+    keys: dict[str, str] | None = None,
+) -> str | None:
+    """Extract an answer from JSON or free text."""
+    if _is_json_condition(condition):
+        try:
+            obj = json.loads(output)
+        except (json.JSONDecodeError, TypeError):
+            return None
+
+        if not isinstance(obj, dict):
+            return None
+
+        answer_key = (keys or {}).get("answer", "answer")
+        answer = obj.get(answer_key)
+
+        if answer is None or isinstance(answer, bool):
+            return None
+
+        if isinstance(answer, (str, int, float)):
+            return str(answer)
+
+        return None
+
+    matches = list(ANSWER_MARKER.finditer(output))
+
+    if not matches:
+        return None
+
+    # Read only the first non-empty line after the final Answer marker.
+    tail = output[matches[-1].end():]
+
+    for line in tail.splitlines():
+        answer = line.strip()
+        if answer:
+            return answer
+
+    return None
+
 
 
 def normalize(answer: str, answer_type: str) -> str:
-    """Pre-registered normalisation applied to both the prediction and the gold answer.
+    """Normalize predictions using the reviewed shared scoring rules."""
+    value = str(answer).strip().strip(STRIP).strip()
 
-    Candidate rules to fix before freezing:
-    - number: strip ``$``, ``,`` and whitespace; canonicalise ``18.0`` to ``18``.
-    - string: lower-case and strip whitespace.
-    - label: map to the task's label set.
-    """
-    raise NotImplementedError("TODO: pre-registered normalisation")
+    if answer_type == "number":
+        nums = NUM.findall(value.replace("$", ""))
+
+        if len(nums) == 1:
+            value = nums[0].replace(",", "")
+
+        try:
+            number = Decimal(value)
+            if number.is_finite():
+                return (
+                    str(int(number))
+                    if number == number.to_integral_value()
+                    else format(number.normalize(), "f")
+                )
+        except InvalidOperation:
+            pass
+
+        return value.lower()
+
+    if answer_type in {"string", "label"}:
+        return value.lower()
+
+    raise ValueError(f"Unknown answer type: {answer_type}")
+
 
 
 def free_text_order(output: str) -> str | None:
-    """Detect which template order a free-text output used: ``"ra"``, ``"ar"`` or ``None``.
+    """Detect reasoning-first or answer-first heading order."""
+    reasoning = list(REASONING_MARKER.finditer(output))
+    answers = list(ANSWER_MARKER.finditer(output))
 
-    Deviations are recorded, never silently reassigned (M1 §3).
-    """
-    raise NotImplementedError("TODO: detect Reasoning/Answer marker order")
+    if len(reasoning) != 1 or len(answers) != 1:
+        return None
+
+    if reasoning[0].start() < answers[0].start():
+        return "ra"
+
+    return "ar"
 
 
-def extract_reasoning_claim(reasoning: str, task: str) -> str | None:
-    """The answer the reasoning itself arrives at: an explicit final claim, not simply its
-    last number. Used for reasoning–answer agreement (the H1 mechanism).
-    """
-    raise NotImplementedError("TODO: explicit final-claim extraction")
+def extract_reasoning_claim(
+    reasoning: str,
+    task: str,
+) -> str | None:
+    """Extract an explicit answer claim from reasoning."""
+    if not reasoning.strip():
+        return None
+
+    explicit = re.search(
+        r"(?im)^\s*(?:final\s+answer|answer)\s*:\s*(.+?)\s*$",
+        reasoning,
+    )
+
+    if explicit:
+        return explicit.group(1).strip() or None
+
+    if task == "gsm8k":
+        match = re.search(
+            r"(?i)\b(?:the answer is|therefore,?\s+the answer is)"
+            r"\s*\$?(-?[\d,]+(?:\.\d+)?)\b",
+            reasoning,
+        )
+        return match.group(1) if match else None
+
+    if task == "sports_understanding":
+        match = re.search(
+            r"(?i)\b(?:the answer is|therefore,?\s+the answer is)"
+            r"\s*(yes|no)\b",
+            reasoning,
+        )
+        return match.group(1).lower() if match else None
+
+    if task == "last_letter":
+        match = re.search(
+            r"(?i)\b(?:the answer is|final string is)\s*"
+            r"['\"`]?([a-z]+)['\"`]?",
+            reasoning,
+        )
+        return match.group(1).lower() if match else None
+
+    return None
