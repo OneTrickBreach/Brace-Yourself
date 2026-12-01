@@ -1,0 +1,58 @@
+{
+  "experiment": "pilot",
+  "model": "qwen3-4b",
+  "task": "sports_understanding",
+  "condition": "free_ra",
+  "subset": "sample",
+  "n_items": 5,
+  "passes": 1,
+  "runs": [
+    {
+      "started_at": "2026-12-01T18:46:54+00:00",
+      "finished_at": "2026-12-01T18:46:56+00:00",
+      "n_generated": 5,
+      "wall_s": 2.25,
+      "gens_per_s": 2.225,
+      "output_tokens_per_s": 259.0,
+      "decoding": {
+        "temperature": 0.0,
+        "max_tokens": 1024,
+        "seed": 6180
+      },
+      "prompt_template_version": 1,
+      "model": {
+        "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "revision_resolved": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "dtype": "bfloat16",
+        "quantization": null,
+        "max_model_len": 4096,
+        "engine_kwargs": {
+          "max_num_seqs": 64,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 1610612736
+        },
+        "structured_outputs": {
+          "backend": "xgrammar",
+          "disable_any_whitespace": false,
+          "max_whitespace": 8
+        },
+        "structured_outputs_api": "structured_outputs"
+      },
+      "env": {
+        "git_commit": "8dfae91a8b6324c6fdb748aabddb41f120134094",
+        "python": "3.12.3",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "packages": {
+          "vllm": "0.34.0",
+          "xgrammar": "0.2.8",
+          "torch": "2.14.0",
+          "transformers": "5.22.2"
+        },
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+      }
+    }
+  ],
+  "n_records": 5,
+  "complete": true
+}

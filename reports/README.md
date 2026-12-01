@@ -2,7 +2,7 @@
 
 | Folder | Milestone | Due | Deliverable |
 |---|---|---|---|
-| `m2_poster/` | M2 | Dec 4, 2026 | Progress video + poster with preliminary results (Qwen and Gemma first) |
+| `m2_poster/` | M2 | **Dec 6, 2026, 8pm ET** | Poster (40×27 in PNG/JPG) + video (< 4 min) with preliminary results, on Canvas and the showcase form. Requirements and abstract draft: [`m2_poster/README.md`](m2_poster/README.md) |
 | `m3_paper/` | M3 | Dec 14, 2026 | NeurIPS-format report, 7–12 pages, ≥ 7 references, plus code |
 
 The submitted M1 proposal and team charter are in [`../docs/`](../docs/).
