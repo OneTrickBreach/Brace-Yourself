@@ -1,4 +1,3 @@
-
 # data/
 
 | Folder | Contents | In git? |
@@ -36,7 +35,7 @@ The Last Letter dataset is generated locally rather than downloaded from a publi
 Example:
 
 **Question:**
-Take the last letter of each word and concatenate them in order: river garden cricket engine blanket
+Words: river garden cricket engine blanket
 
 **Gold answer:** `rntet`
 
@@ -75,5 +74,3 @@ On Dec 1 (the pilot gate), `processed/` is frozen. After that:
 
 1. Never regenerate it with a different seed or source.
 2. If a fix is unavoidable, bump a version suffix (`gsm8k.v2.jsonl`) and note why here.
-```
-

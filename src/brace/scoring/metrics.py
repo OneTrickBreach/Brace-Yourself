@@ -1,4 +1,3 @@
-
 """Per-item scoring and aggregate metrics for Brace Yourself.
 
 Primary accuracy uses strict parsing and schema validation.

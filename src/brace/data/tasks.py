@@ -1,4 +1,3 @@
-
 """Task items: the contract between the dataset work and the harness.
 
 The processed item format is specified in data/README.md. ``load_items`` reads frozen
@@ -207,7 +206,7 @@ def build_last_letter(cfg: dict[str, Any]) -> list[Item]:
     seen: set[tuple[str, ...]] = set()
 
     while len(items) < n_items:
-        n_words = rng.randint(4, 6)
+        n_words = rng.randint(*cfg['source']['word_count_range'])
         chosen = rng.sample(words, n_words)
 
         word_sequence = tuple(chosen)
@@ -217,10 +216,7 @@ def build_last_letter(cfg: dict[str, Any]) -> list[Item]:
 
         seen.add(word_sequence)
 
-        question = (
-            "Take the last letter of each word and concatenate "
-            "them in order: " + " ".join(chosen)
-        )
+        question = "Words: " + " ".join(chosen)
 
         gold = "".join(
             word[-1]

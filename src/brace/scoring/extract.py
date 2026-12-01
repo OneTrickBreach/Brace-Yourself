@@ -6,7 +6,10 @@ import json
 import re
 from decimal import Decimal, InvalidOperation
 
-ANSWER_MARKER = re.compile(r"(?im)^\s*Answer\s*:\s*")
+STRIP = ' \t\n"\'`*.!,;:'
+NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+")
+
+ANSWER_MARKER = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?\*{0,2}Answer[ \t]*:\*{0,2}[ \t]*")
 REASONING_MARKER = re.compile(r"(?im)^\s*Reasoning\s*:\s*")
 
 
@@ -48,41 +51,46 @@ def extract_answer(
     if not matches:
         return None
 
+    # Read only the first non-empty line after the final Answer marker.
     tail = output[matches[-1].end():]
-    reasoning_match = REASONING_MARKER.search(tail)
 
-    if reasoning_match:
-        tail = tail[:reasoning_match.start()]
+    for line in tail.splitlines():
+        answer = line.strip()
+        if answer:
+            return answer
 
-    answer = tail.strip()
-    return answer if answer else None
+    return None
+
 
 
 def normalize(answer: str, answer_type: str) -> str:
-    """Normalize model predictions and gold answers consistently."""
-    value = str(answer).strip()
+    """Normalize predictions using the reviewed shared scoring rules."""
+    value = str(answer).strip().strip(STRIP).strip()
 
     if answer_type == "number":
-        value = value.replace(",", "").replace("$", "").strip()
+        nums = NUM.findall(value.replace("$", ""))
+
+        if len(nums) == 1:
+            value = nums[0].replace(",", "")
 
         try:
             number = Decimal(value)
-
-            if not number.is_finite():
-                return value.lower()
-
-            if number == number.to_integral_value():
-                return str(int(number))
-
-            return format(number.normalize(), "f")
-
+            if number.is_finite():
+                return (
+                    str(int(number))
+                    if number == number.to_integral_value()
+                    else format(number.normalize(), "f")
+                )
         except InvalidOperation:
-            return value.lower()
+            pass
+
+        return value.lower()
 
     if answer_type in {"string", "label"}:
         return value.lower()
 
     raise ValueError(f"Unknown answer type: {answer_type}")
+
 
 
 def free_text_order(output: str) -> str | None:
