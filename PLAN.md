@@ -6,7 +6,7 @@ This is the working plan from now to the M3 report.
 - Everyone works in their own lane. The lanes meet only at the three files described in [Hand-offs](#hand-offs), so nobody waits on anybody.
 - Tick the boxes as you go. That's the whole tracking system.
 
-*Last updated: Nov 29, 2026*
+*Last updated: Dec 1, 2026*
 
 ---
 
@@ -95,23 +95,27 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 | **Vivek** *(proposed)* | `stats.tost_paired` (pooled bootstrap), McNemar/Holm tables, mixed-effects logit (statsmodels is fine), and `plots.py` | Run `python tests/fixtures/fake_scored.py` for data. `analyze.py --experiment fake` writes the tables plus the **headline figure**: one stacked bar per condition (correct / wrong / format fail / truncated), faceted by model |
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
-- [ ] **Pilot (Dec 1):** 155 generations per model. Check that keys come out in schema order, check throughput and VRAM, then apply the gate. `python scripts/benchmark.py --model <m>` measures each model; `--summary` gives the gate verdict.
-  - Estimate from all 4 models with the final prompts (v1, Nov 29): about 4.8 GPU-hours for `main` and 7.6 with the top-up. That's well inside Dec 8, so the gate should allow the top-up.
+- [x] **Pilot (Dec 1), GSM8K + Sports, all 4 models** (Last Letter re-runs once PR #6 merges; same command, it fills the gaps):
+  - **Key order: 0 violations.** Every enforced, answer-only and two-pass output is schema-valid with keys in schema order. Two-pass writes both passes. VRAM fits, no crashes.
+  - **Gemma wraps prompted JSON in ```` ```json ```` fences every time** (0/18 parse strictly; Phi 1/5). Strict parsing counts that as `format_fail`, as pre-registered; the lenient re-score strips fences. Prompts were **not** reworded: pilot items are test items and are not for tuning.
+  - Free-text A→R also hits the token cap on GSM8K (Gemma 2/5, Llama 3/5), the same reconciliation loop as in JSON A→R.
+- [x] **Gate: passed.** About 4.8 GPU-hours for `main` and 7.6 with the top-up (benchmarks, final prompts), well inside Dec 8. So we run the top-up after `main`.
   - Models are ready: the HF token works, Gemma is accessible, and Llama is pinned to HF's AWQ INT4 build. Gemma and Qwen use a fixed KV-cache size to fit on 12 GB.
   - **For scoring and the headline figure:** many GSM8K A→R outputs hit the 1,024-token cap (Qwen 22%, Gemma 30%, Llama 66% on train items), under every whitespace setting. The model commits to an answer, works out a different one, then loops trying to reconcile them. The committed answer was right in 1 of 151 such outputs. So in A→R the `truncated` bucket is mostly wrong early answers, an order effect rather than a format failure; the lenient re-score shows this, and the error audit should code them as premature commitment. Details: `results/benchmarks/README.md`.
-- [ ] **Extractor check (Dec 1):** Pranav hand-checks 50 pilot outputs and reports the extractor's accuracy.
-- [ ] **Freeze prompts, extractor and scoring (Dec 1).** Nobody looks at main-run accuracy before this.
-- [ ] **Qwen + Gemma, full `main`** (Dec 1–3): 500-first, including neutral-key. Enough for M2.
-- [ ] **Llama + Phi, full `main`** (Dec 4–8). Model runs are independent, so whoever has Colab time can take one.
-- [ ] Top-up and robustness checks, only if the gate allows.
+- [ ] **Extractor check:** Pranav hand-checks 50 pilot outputs (`results/generations/pilot/`) and reports the extractor's accuracy. Needs PR #6.
+- [ ] **Freeze.** Prompts (v1) and the GSM8K and Sports data are frozen as of Dec 1. Last Letter data, the extractor and scoring freeze when PR #6 merges. Nobody looks at main-run accuracy before that.
+- [ ] **All 4 models, full `main`.** Started Dec 1 with GSM8K + Sports (~2.5 GPU-hours, so M2 can show all 4 models). Last Letter and the neutral-key subset follow by re-running the same command once PR #6 merges.
+- [ ] Top-up (gate passed), then robustness checks.
 
 Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
 
 ### Lane E: write-up
 | What | Owner | When |
 |---|---|---|
-| M2 poster: intro and method boxes from the proposal now, results boxes on Dec 3 | Pranav *(proposed)* | Dec 3 |
-| M2 video script + recording | Vivek *(proposed)* | Dec 3 |
+| M2 poster: 40×27 in landscape PNG/JPG, < 15 MB (course template, resized). Intro and method boxes from the proposal now, results boxes from the first main runs. Spec: [`reports/m2_poster/README.md`](reports/m2_poster/README.md) | Pranav *(proposed)* | draft Dec 4, final Dec 5 |
+| M2 video: < 4 min, our own voices (no AI voice): intro → progress → plan for the last week (who does what, risks). Unlisted link | Vivek *(proposed)* | draft Dec 4, final Dec 5 |
+| M2 submission: poster + video URL on Canvas, and the showcase form (title, TeamID, members, 100–150-word abstract, poster, video). One per team; abstract draft in the poster README | Ishan | Dec 6, 8pm ET |
+| M2 Q&A: each of us asks ≥ 1 question on ≥ 2 other teams' cards; then we answer the questions on ours | All three | ask by Dec 11, 6pm; answer by Dec 14, 6pm |
 | Error audit: 150 failures, 50 each, coded as parse fail / premature commitment / truncation / escaping / reasoning error | All three | Dec 8–10 |
 | M3 paper: Intro + Related (Pranav), Method + Setup (Vivek), Results + Analysis (Ishan + Claude) *(proposed)* | All three | Dec 12 draft, Dec 14 submit |
 
@@ -134,12 +138,14 @@ The lanes connect only through these files. Build against the format with fake d
 | Nov 27–28 | Day 0 merged |
 | Nov 28–30 | Lanes A, B and C in parallel |
 | **Dec 1** | Pilot + gate decision + extractor check → **freeze** |
-| Dec 1–3 | Qwen + Gemma runs → first tables and figures → poster and video |
-| **Dec 4** | **M2:** poster + video, with preliminary results |
-| Dec 4–8 | Llama + Phi (`main`); top-up if the gate allows |
+| Dec 1–3 | `main` for all 4 models (GSM8K + Sports from Dec 1, Last Letter once PR #6 merges) → first tables and figures → poster and video |
+| Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
+| Dec 4–8 | Top-up (gate passed) and robustness checks |
+| **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form |
+| Dec 7–11 | Presentation week: async Q&A in the showcase gallery (our questions due Dec 11, 6pm) |
 | Dec 8–10 | Error audit, final stats and figures |
 | Dec 12 | Paper draft complete (internal deadline) |
-| **Dec 14** | **M3:** NeurIPS-format report + code |
+| **Dec 14** | **M3:** NeurIPS-format report + code. Also answer the questions on our showcase card by 6pm. |
 
 ## If we fall behind
 

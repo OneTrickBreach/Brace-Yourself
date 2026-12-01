@@ -131,7 +131,7 @@ Pilot checks to pass before the main runs (Dec 1, see PLAN.md):
 
 ## Schedule
 
-The day-by-day schedule and who owns what are in [PLAN.md](PLAN.md). Milestones: **M2** (video + poster, preliminary results) on **Dec 4**; **M3** (NeurIPS-format report, 7–12 pp, + code) on **Dec 14**.
+The day-by-day schedule and who owns what are in [PLAN.md](PLAN.md). Milestones: **M2** (video + poster, preliminary results) on **Dec 6** ([requirements](reports/m2_poster/README.md)); **M3** (NeurIPS-format report, 7–12 pp, + code) on **Dec 14**.
 
 ## Working agreement (from the [team charter](docs/Project%20Charter.pdf))
 
