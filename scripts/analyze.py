@@ -257,7 +257,7 @@ def write_paired_tests(
     table.to_csv(output, index=False)
 
 
-def write_h2_tests(
+def write_neutral_key_tests(
     df: pd.DataFrame, output: Path
 ) -> None:
     """Compare neutral versus standard JSON keys per model and order."""
@@ -302,6 +302,46 @@ def write_h2_tests(
                 "condition_b": neutral,
                 **result,
             })
+
+    pd.DataFrame(rows).to_csv(output, index=False)
+
+
+
+def write_h2_tests(df: pd.DataFrame, output: Path) -> None:
+    """H2: enforced JSON vs free text, R->A, pooled across tasks."""
+    rows = []
+
+    for model, group in df.groupby("model"):
+        subset = group.loc[
+            group["condition"].isin(["enforced_ra", "free_ra"])
+        ]
+
+        pivot = subset.pivot(
+            index=["task", "item_id"],
+            columns="condition",
+            values="correct",
+        )
+
+        if not {"enforced_ra", "free_ra"}.issubset(pivot.columns):
+            continue
+
+        paired = pivot[["enforced_ra", "free_ra"]].dropna()
+
+        if paired.empty:
+            continue
+
+        result = tost_paired(
+            paired["enforced_ra"].astype(bool).to_numpy(),
+            paired["free_ra"].astype(bool).to_numpy(),
+            task_labels=paired.index.get_level_values("task"),
+        )
+
+        rows.append({
+            "model": model,
+            "condition_a": "enforced_ra",
+            "condition_b": "free_ra",
+            **result,
+        })
 
     pd.DataFrame(rows).to_csv(output, index=False)
 
@@ -438,6 +478,9 @@ def main() -> None:
     )
     write_h2_tests(
         df, tables / "h2_tost.csv"
+    )
+    write_neutral_key_tests(
+        df, tables / "neutral_vs_standard_tost.csv"
     )
     plot_failure_breakdown(
         df, figures / "failure_breakdown_by_model.png"
