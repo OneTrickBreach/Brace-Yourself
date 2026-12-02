@@ -15,6 +15,17 @@ LETTER_SEPARATORS = re.compile(r"[\s,\-+]+")
 
 ANSWER_MARKER = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?\*{0,2}Answer[ \t]*:\*{0,2}[ \t]*")
 REASONING_MARKER = re.compile(r"(?im)^\s*Reasoning\s*:\s*")
+# Where an Answer section stops: any line that starts a Reasoning heading (plain or markdown).
+REASONING_HEADING = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?\*{0,2}Reasoning\b")
+
+
+def _final_value(text: str) -> str:
+    """In a worked equation the answer is what follows the last '=' ("75 / 15 = 5" -> " 5")."""
+    return text.rsplit("=", 1)[1] if "=" in text else text
+
+
+def _is_one_number(text: str) -> bool:
+    return len(NUM.findall(_final_value(text).replace("$", ""))) == 1
 
 
 def _is_json_condition(condition: str) -> bool:
@@ -28,8 +39,14 @@ def extract_answer(
     output: str,
     condition: str,
     keys: dict[str, str] | None = None,
+    answer_type: str | None = None,
 ) -> str | None:
-    """Extract an answer from JSON or free text."""
+    """Extract an answer from JSON or free text.
+
+    Free text: the first non-empty line after the final Answer marker. For number answers,
+    if that line is a worked step or not one number, the Answer section's last line that
+    has a number.
+    """
     if _is_json_condition(condition):
         try:
             obj = json.loads(output)
@@ -57,13 +74,21 @@ def extract_answer(
 
     # Read only the first non-empty line after the final Answer marker.
     tail = output[matches[-1].end():]
+    first = next((line.strip() for line in tail.splitlines() if line.strip()), None)
 
-    for line in tail.splitlines():
-        answer = line.strip()
-        if answer:
-            return answer
+    if first is None or answer_type != "number" or ("=" not in first and _is_one_number(first)):
+        return first
 
-    return None
+    # Some models (mostly Llama) write their working under Answer:, one step per line, and end
+    # with the final value ("... = 25 cents"). So when the first line is a worked step (has
+    # "=") or not one number, the answer is the section's last line with a number in it. The
+    # section stops at a Reasoning heading, so an answer-first output never borrows the
+    # conclusion of its reasoning.
+    section = REASONING_HEADING.split(tail, maxsplit=1)[0]
+    lines = [line.strip() for line in section.splitlines() if NUM.search(line)]
+    if lines:
+        return lines[-1]
+    return first if section.strip() else None  # "Answer:" right before "Reasoning:" is empty
 
 
 
@@ -72,6 +97,7 @@ def normalize(answer: str, answer_type: str) -> str:
     value = str(answer).strip().strip(STRIP).strip()
 
     if answer_type == "number":
+        value = _final_value(value).strip().strip(STRIP).strip()
         nums = NUM.findall(value.replace("$", ""))
 
         if len(nums) == 1:

@@ -6,7 +6,7 @@ This is the working plan from now to the M3 report.
 - Everyone works in their own lane. The lanes meet only at the three files described in [Hand-offs](#hand-offs), so nobody waits on anybody.
 - Tick the boxes as you go. That's the whole tracking system.
 
-*Last updated: Dec 1, 2026*
+*Last updated: Dec 2, 2026*
 
 ---
 
@@ -92,7 +92,7 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 ### Lane C: scoring and analysis (builds against the fake generations)
 | Owner | Task | Done when |
 |---|---|---|
-| **Pranav** | `extract.py` (common answer extractor + normalisation, strict and lenient) + `metrics.py` (`score_record`, `score_experiment`, `summarize`) | `pytest tests/test_fixtures.py` passes the currently skipped `test_score_record_matches_expected`. Every fake record gets the right bucket, answer and `correct`. **Done Dec 1 (PR #6).** The strict scorer agrees with the benchmark checker on 2,904 of 2,906 benchmark outputs. PR #9 joins separated single letters in Last Letter answers (`R-E-R-E` = `rere`; 10 of 200 pilot answers). |
+| **Pranav** | `extract.py` (common answer extractor + normalisation, strict and lenient) + `metrics.py` (`score_record`, `score_experiment`, `summarize`) | `pytest tests/test_fixtures.py` passes the currently skipped `test_score_record_matches_expected`. Every fake record gets the right bucket, answer and `correct`. **Done Dec 1 (PR #6).** The strict scorer agrees with the benchmark checker on 2,904 of 2,906 benchmark outputs. PR #9 joins separated single letters in Last Letter answers (`R-E-R-E` = `rere`; 10 of 200 pilot answers). PR #14 reads GSM8K answers written as working: the value after the last `=`, or the last line of the Answer section when the first line is a step (Llama `free_ra` on train items: 81% → 96%, no correct answer lost). |
 | **Vivek** *(proposed)* | `stats.tost_paired` (pooled bootstrap), McNemar/Holm tables, mixed-effects logit (statsmodels is fine), and `plots.py` | Run `python tests/fixtures/fake_scored.py` for data. `analyze.py --experiment fake` writes the tables plus the **headline figure**: one stacked bar per condition (correct / wrong / format fail / truncated), faceted by model. **Done Dec 1:** PR #8 (H2 = `enforced_ra` vs `free_ra`, pooled per model) and PR #10 (H3 difference-in-differences). |
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
@@ -103,8 +103,8 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 - [x] **Gate: passed.** About 4.8 GPU-hours for `main` and 7.6 with the top-up (benchmarks, final prompts), well inside Dec 8. So we run the top-up after `main`.
   - Models are ready: the HF token works, Gemma is accessible, and Llama is pinned to HF's AWQ INT4 build. Gemma and Qwen use a fixed KV-cache size to fit on 12 GB.
   - **For scoring and the headline figure:** many GSM8K A→R outputs hit the 1,024-token cap (Qwen 22%, Gemma 30%, Llama 66% on train items), under every whitespace setting. The model commits to an answer, works out a different one, then loops trying to reconcile them. The committed answer was right in 1 of 151 such outputs. So in A→R the `truncated` bucket is mostly wrong early answers, an order effect rather than a format failure; the lenient re-score shows this, and the error audit should code them as premature commitment. Details: `results/benchmarks/README.md`.
-- [ ] **Extractor check:** Pranav hand-checks 50 pilot outputs (`results/generations/pilot/`, all 3 tasks; zip shared on the group) and reports the extractor's accuracy. Unblocked since PR #6.
-- [ ] **Freeze.** Prompts (v1) and all three datasets are frozen as of Dec 1 (Last Letter with PR #6). The extractor and scoring (PR #6 + PR #9) freeze after the extractor check. Nobody looks at main-run accuracy before that.
+- [ ] **Extractor check:** Pranav hand-checks 50 pilot outputs (`results/generations/pilot/`, all 3 tasks; zip shared on the group) and reports the extractor's accuracy. Unblocked since PR #6. The blind 50-row sheet comes from `python scripts/extractor_check.py sample`; labelling rules are in [data/annotations/README.md](data/annotations/README.md), and `evaluate` prints the agreement.
+- [ ] **Freeze.** Prompts (v1) and all three datasets are frozen as of Dec 1 (Last Letter with PR #6). The extractor and scoring (PR #6 + #9 + #14) freeze after the extractor check. Nobody looks at main-run accuracy before that.
 - [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every enforced, answer-only and two-pass output is schema-valid with keys in order.
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
