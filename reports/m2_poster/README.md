@@ -7,9 +7,9 @@
 | | Requirement |
 |---|---|
 | **Poster** | PNG/JPG (PDF also accepted on Canvas), **landscape 40" × 27"**, ≥ 250 PPI, **< 15 MB**. Visual, minimal text. |
-| **Video** | **3–4 min, under 4 min**. Real voices only (**no AI-generated voice**). The brief does not require every member to speak or a camera, so one narrator is fine. Shared by URL (unlisted YouTube, Google Drive or OneDrive), viewable without asking for access. The gallery form calls it a "Demo Video", so show what works (screenshots of the pipeline and its outputs in the slides). |
+| **Video** | **3–4 min, under 4 min**. Real voices only (**no AI-generated voice**). Prof. Rad confirmed on Piazza (Dec 2): not every member has to speak, a camera is recommended but not required, and no live demo is needed (the form's "Demo Video" is now just "Video"). **Minimum: every member's name and headshot on the first slide.** We use one narrator (Vivek), no camera. Shared by URL (unlisted YouTube, Google Drive or OneDrive), viewable without asking for access. Still show what works: screenshots of the pipeline and its outputs in the slides. |
 | **Canvas** | Poster as the file; video URL as a submission comment. |
-| **Showcase form** (MS Lists, one per team) | Project Title, TeamID (**Team 15**, Canvas groups), Team Members, Abstract (100–150 words), Poster image, Demo Video URL. To change it after submitting, email the course staff; don't submit twice. |
+| **Showcase form** (MS Lists, one per team) | Project Title, TeamID (**Team 15**, Canvas groups), Team Members, Abstract (100–150 words), Poster image, Video URL. To change it after submitting, email the course staff; don't submit twice. |
 | **Async Q&A** | Each of us asks ≥ 1 meaningful question on ≥ 2 other teams' cards by **Fri Dec 11, 6pm**. We answer the questions on our card by **Mon Dec 14, 6pm**. |
 
 The rubric covers organisation and flow, technical depth, progress, clear communication, visuals (charts, heatmaps), time management and Q&A engagement. Missing a requirement counts as late until it's fixed.
@@ -42,7 +42,7 @@ Aim for about 3:40 (20 seconds of slack under the 4-minute limit) and roughly 8 
 
 | # | Slide | ~Time | Content |
 |---|---|---|---|
-| 1 | Opening | 0:15 | Title, Team 15, names |
+| 1 | Opening | 0:15 | Title, Team 15, **names + a headshot of each of us (required)** |
 | 2 | Why it matters | 0:30 | Apps force LLM output into JSON. Does that hurt reasoning, and is it the format or the field order? |
 | 3 | Questions + design | 0:35 | H1–H3. The 3×2 grid (free / prompted / enforced × R→A / A→R) plus answer-only, two-pass and neutral keys. 4 models, 3 tasks |
 | 4 | Pipeline | 0:30 | vLLM + XGrammar (grammar-enforced JSON), strict scoring into truncated / format fail / wrong / correct |
