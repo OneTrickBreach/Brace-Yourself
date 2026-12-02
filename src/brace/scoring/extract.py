@@ -8,6 +8,10 @@ from decimal import Decimal, InvalidOperation
 
 STRIP = ' \t\n"\'`*.!,;:'
 NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+")
+# Last Letter: single letters joined by spaces, hyphens, commas or "+" ("R-E-R-E",
+# "r e r e") spell the same string as "rere". Words keep their spaces ("srde w").
+SEPARATED_LETTERS = re.compile(r"[a-z](?:[\s,\-+]+[a-z])+")
+LETTER_SEPARATORS = re.compile(r"[\s,\-+]+")
 
 ANSWER_MARKER = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?\*{0,2}Answer[ \t]*:\*{0,2}[ \t]*")
 REASONING_MARKER = re.compile(r"(?im)^\s*Reasoning\s*:\s*")
@@ -86,7 +90,13 @@ def normalize(answer: str, answer_type: str) -> str:
 
         return value.lower()
 
-    if answer_type in {"string", "label"}:
+    if answer_type == "string":
+        value = value.lower()
+        if SEPARATED_LETTERS.fullmatch(value):
+            value = LETTER_SEPARATORS.sub("", value)
+        return value
+
+    if answer_type == "label":
         return value.lower()
 
     raise ValueError(f"Unknown answer type: {answer_type}")
