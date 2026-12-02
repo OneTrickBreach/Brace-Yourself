@@ -1,0 +1,57 @@
+{
+  "experiment": "topup",
+  "model": "phi4-mini",
+  "task": "gsm8k",
+  "condition": "prompted_ar",
+  "subset": "gsm8k_topup",
+  "n_items": 819,
+  "passes": 1,
+  "runs": [
+    {
+      "started_at": "2026-12-02T06:05:03+00:00",
+      "finished_at": "2026-12-02T06:06:45+00:00",
+      "n_generated": 819,
+      "wall_s": 101.21,
+      "gens_per_s": 8.092,
+      "output_tokens_per_s": 827.9,
+      "decoding": {
+        "temperature": 0.0,
+        "max_tokens": 1024,
+        "seed": 6180
+      },
+      "prompt_template_version": 1,
+      "model": {
+        "hf_id": "microsoft/Phi-4-mini-instruct",
+        "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+        "revision_resolved": "cfbefacb99257ffa30c83adab238a50856ac3083",
+        "dtype": "bfloat16",
+        "quantization": null,
+        "max_model_len": 4096,
+        "engine_kwargs": {
+          "max_num_seqs": 64,
+          "max_num_batched_tokens": 4096
+        },
+        "structured_outputs": {
+          "backend": "xgrammar",
+          "disable_any_whitespace": false,
+          "max_whitespace": 8
+        },
+        "structured_outputs_api": "structured_outputs"
+      },
+      "env": {
+        "git_commit": "76635a53efdc57627c9535c43319c447c1aa8616-dirty",
+        "python": "3.12.3",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "packages": {
+          "vllm": "0.34.0",
+          "xgrammar": "0.2.8",
+          "torch": "2.14.0",
+          "transformers": "5.22.2"
+        },
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+      }
+    }
+  ],
+  "n_records": 819,
+  "complete": true
+}

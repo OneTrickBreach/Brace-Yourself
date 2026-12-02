@@ -123,7 +123,7 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 | `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2). All 4 models benchmarked with the final prompts on GSM8K and Sports (`results/benchmarks/`). |
 | `scoring/extract.py` + `scoring/metrics.py` | Done (Pranav, PR #6; Last Letter fix PR #9). Freezes after the extractor check |
 | TOST, mixed-effects model, H2/H3 tests, `scripts/analyze.py`, plots | Done (Vivek, PR #8/#10) |
-| Runs | Pilot and `main` done Dec 1 (all 4 models, all 3 tasks). GSM8K top-up in progress. `*.meta.json` in `results/generations/` |
+| Runs | Pilot and `main` done Dec 1 (all 4 models, all 3 tasks). GSM8K top-up done Dec 2 (all 4 models; 1,319 GSM8K items in total). `*.meta.json` in `results/generations/` |
 
 Pilot checks to pass before the main runs (Dec 1, see PLAN.md):
 1. Keys are emitted in schema order (including whitespace and `additionalProperties` handling).
