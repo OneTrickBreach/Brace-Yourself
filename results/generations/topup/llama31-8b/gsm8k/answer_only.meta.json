@@ -1,0 +1,57 @@
+{
+  "experiment": "topup",
+  "model": "llama31-8b",
+  "task": "gsm8k",
+  "condition": "answer_only",
+  "subset": "gsm8k_topup",
+  "n_items": 819,
+  "passes": 1,
+  "runs": [
+    {
+      "started_at": "2026-12-02T01:44:57+00:00",
+      "finished_at": "2026-12-02T01:45:31+00:00",
+      "n_generated": 819,
+      "wall_s": 32.71,
+      "gens_per_s": 25.037,
+      "output_tokens_per_s": 258.0,
+      "decoding": {
+        "temperature": 0.0,
+        "max_tokens": 1024,
+        "seed": 6180
+      },
+      "prompt_template_version": 1,
+      "model": {
+        "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+        "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+        "revision_resolved": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+        "dtype": "float16",
+        "quantization": "awq",
+        "max_model_len": 4096,
+        "engine_kwargs": {
+          "max_num_seqs": 64,
+          "max_num_batched_tokens": 4096
+        },
+        "structured_outputs": {
+          "backend": "xgrammar",
+          "disable_any_whitespace": false,
+          "max_whitespace": 8
+        },
+        "structured_outputs_api": "structured_outputs"
+      },
+      "env": {
+        "git_commit": "5c76818f42034d1f18315affda3700ac881b246f-dirty",
+        "python": "3.12.3",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "packages": {
+          "vllm": "0.34.0",
+          "xgrammar": "0.2.8",
+          "torch": "2.14.0",
+          "transformers": "5.22.2"
+        },
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+      }
+    }
+  ],
+  "n_records": 819,
+  "complete": true
+}

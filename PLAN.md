@@ -34,7 +34,8 @@ These decisions are locked.
 - Prompt wording is drafted on GSM8K *train* items and made-up examples, never on test items. The pilot's test items are only for checking throughput, key order and the extractor, not for tuning wording.
 - **Enforced-JSON whitespace is the same for every model.** Formatting whitespace is allowed, but each whitespace run is capped at 8 characters (`ws8`). This replaces the per-model rule from Nov 29: one setting removes a per-model confound.
   - Once GSM8K answers could be numbers, free whitespace gave no runaway in any model. On GSM8K and on Sports (string-only answers) the longest whitespace run is 3, so the cap never binds and outputs match vLLM's default.
-  - The cap still guards against the runaway we saw when the grammar fought the model. Last Letter gets the same check once its data exists.
+  - The cap still guards against the runaway we saw when the grammar fought the model.
+  - In the `main` outputs it binds on only 5 outputs, all Llama: 3 Sports two-pass pass-2 answers (an unescaped `"` closed the string early, so only whitespace or `}` could follow) and 2 GSM8K neutral-key outputs. On Last Letter the longest run is 3 in every model, so no separate Last Letter benchmark is needed.
   - Compact JSON is not neutral. On GSM8K it cut A→R accuracy in 3 of 4 models (Qwen unchanged); Llama, for example, wrote `374` as the answer to almost every question. On Sports it shifted A→R answers toward "yes".
   - `python scripts/benchmark.py --whitespace-table [--task sports_understanding]` shows the evidence, on non-test items only (GSM8K train; BIG-bench Sports items not in BBH). How much results depend on the whitespace setting is a finding for the paper.
 
@@ -75,7 +76,7 @@ Each lane lists what it needs to start. Everything it needs exists after Day 0 o
 ### Lane A: data
 | Owner | Task | Done when |
 |---|---|---|
-| **Pranav** | Last Letter: build 500 items (Wei et al. 2022 recipe or a published release; record which) in `build_last_letter` | `data/processed/last_letter.jsonl` has 500 items; `neutral_key_subset.json` builds |
+| **Pranav** | Last Letter: build 500 items (Wei et al. 2022 recipe or a published release; record which) in `build_last_letter` | `data/processed/last_letter.jsonl` has 500 items; `neutral_key_subset.json` builds. **Done Dec 1 (PR #6):** 500 synthetic items (80-word bank, 4–6 words, seed 6180), rebuilt identically from config. |
 | **Vivek** | Sports: `build_sports_understanding` from `data/raw/sports_understanding/` (drop the 2 dups, gold = `yes`/`no`) | `data/processed/sports_understanding.jsonl` has 248 items. **Done Nov 29 (PR #3).** |
 
 `data/raw/` is gitignored, so put your raw file at the `local_file` path in your task's config. The pinned sources (HF revision or repo commit) are in `configs/tasks/` and [data/README.md](data/README.md). Run `python scripts/prepare_data.py --task <yours>` and commit the resulting `data/processed/` files.
@@ -91,21 +92,23 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 ### Lane C: scoring and analysis (builds against the fake generations)
 | Owner | Task | Done when |
 |---|---|---|
-| **Pranav** | `extract.py` (common answer extractor + normalisation, strict and lenient) + `metrics.py` (`score_record`, `score_experiment`, `summarize`) | `pytest tests/test_fixtures.py` passes the currently skipped `test_score_record_matches_expected`. Every fake record gets the right bucket, answer and `correct`. |
-| **Vivek** *(proposed)* | `stats.tost_paired` (pooled bootstrap), McNemar/Holm tables, mixed-effects logit (statsmodels is fine), and `plots.py` | Run `python tests/fixtures/fake_scored.py` for data. `analyze.py --experiment fake` writes the tables plus the **headline figure**: one stacked bar per condition (correct / wrong / format fail / truncated), faceted by model |
+| **Pranav** | `extract.py` (common answer extractor + normalisation, strict and lenient) + `metrics.py` (`score_record`, `score_experiment`, `summarize`) | `pytest tests/test_fixtures.py` passes the currently skipped `test_score_record_matches_expected`. Every fake record gets the right bucket, answer and `correct`. **Done Dec 1 (PR #6).** The strict scorer agrees with the benchmark checker on 2,904 of 2,906 benchmark outputs. PR #9 joins separated single letters in Last Letter answers (`R-E-R-E` = `rere`; 10 of 200 pilot answers). |
+| **Vivek** *(proposed)* | `stats.tost_paired` (pooled bootstrap), McNemar/Holm tables, mixed-effects logit (statsmodels is fine), and `plots.py` | Run `python tests/fixtures/fake_scored.py` for data. `analyze.py --experiment fake` writes the tables plus the **headline figure**: one stacked bar per condition (correct / wrong / format fail / truncated), faceted by model. **Done Dec 1:** PR #8 (H2 = `enforced_ra` vs `free_ra`, pooled per model) and PR #10 (H3 difference-in-differences). |
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
-- [x] **Pilot (Dec 1), GSM8K + Sports, all 4 models** (Last Letter re-runs once PR #6 merges; same command, it fills the gaps):
+- [x] **Pilot (Dec 1), all 3 tasks, all 4 models.** GSM8K + Sports ran first; Last Letter (with its neutral-key jobs) followed after PR #6, with the same results on every check below. Phi fences prompted Last Letter JSON too (0/10).
   - **Key order: 0 violations.** Every enforced, answer-only and two-pass output is schema-valid with keys in schema order. Two-pass writes both passes. VRAM fits, no crashes.
   - **Gemma wraps prompted JSON in ```` ```json ```` fences every time** (0/18 parse strictly; Phi 1/5). Strict parsing counts that as `format_fail`, as pre-registered; the lenient re-score strips fences. Prompts were **not** reworded: pilot items are test items and are not for tuning.
   - Free-text A→R also hits the token cap on GSM8K (Gemma 2/5, Llama 3/5), the same reconciliation loop as in JSON A→R.
 - [x] **Gate: passed.** About 4.8 GPU-hours for `main` and 7.6 with the top-up (benchmarks, final prompts), well inside Dec 8. So we run the top-up after `main`.
   - Models are ready: the HF token works, Gemma is accessible, and Llama is pinned to HF's AWQ INT4 build. Gemma and Qwen use a fixed KV-cache size to fit on 12 GB.
   - **For scoring and the headline figure:** many GSM8K A→R outputs hit the 1,024-token cap (Qwen 22%, Gemma 30%, Llama 66% on train items), under every whitespace setting. The model commits to an answer, works out a different one, then loops trying to reconcile them. The committed answer was right in 1 of 151 such outputs. So in A→R the `truncated` bucket is mostly wrong early answers, an order effect rather than a format failure; the lenient re-score shows this, and the error audit should code them as premature commitment. Details: `results/benchmarks/README.md`.
-- [ ] **Extractor check:** Pranav hand-checks 50 pilot outputs (`results/generations/pilot/`) and reports the extractor's accuracy. Needs PR #6.
-- [ ] **Freeze.** Prompts (v1) and the GSM8K and Sports data are frozen as of Dec 1. Last Letter data, the extractor and scoring freeze when PR #6 merges. Nobody looks at main-run accuracy before that.
-- [ ] **All 4 models, full `main`.** Started Dec 1 with GSM8K + Sports (~2.5 GPU-hours, so M2 can show all 4 models). Last Letter and the neutral-key subset follow by re-running the same command once PR #6 merges.
-- [ ] Top-up (gate passed), then robustness checks.
+- [ ] **Extractor check:** Pranav hand-checks 50 pilot outputs (`results/generations/pilot/`, all 3 tasks; zip shared on the group) and reports the extractor's accuracy. Unblocked since PR #6.
+- [ ] **Freeze.** Prompts (v1) and all three datasets are frozen as of Dec 1 (Last Letter with PR #6). The extractor and scoring (PR #6 + PR #9) freeze after the extractor check. Nobody looks at main-run accuracy before that.
+- [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every enforced, answer-only and two-pass output is schema-valid with keys in order.
+  - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
+  - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
+- [ ] **Top-up** (gate passed): Qwen and Gemma done. Llama has 7 of 8 jobs. Phi hasn't started. Paused Dec 1 because the GPU is shared; the same command resumes it. Robustness checks come after.
 
 Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
 
@@ -137,8 +140,8 @@ The lanes connect only through these files. Build against the format with fake d
 |---|---|
 | Nov 27–28 | Day 0 merged |
 | Nov 28–30 | Lanes A, B and C in parallel |
-| **Dec 1** | Pilot + gate decision + extractor check → **freeze** |
-| Dec 1–3 | `main` for all 4 models (GSM8K + Sports from Dec 1, Last Letter once PR #6 merges) → first tables and figures → poster and video |
+| **Dec 1** | Pilot + gate decision (passed) → **`main` done for all 4 models and all 3 tasks** |
+| Dec 2–3 | Extractor check → scoring **freeze** → score `main` → first tables and figures → poster and video |
 | Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
 | Dec 4–8 | Top-up (gate passed) and robustness checks |
 | **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form |
