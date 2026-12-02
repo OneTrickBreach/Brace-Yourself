@@ -346,6 +346,85 @@ def write_h2_tests(df: pd.DataFrame, output: Path) -> None:
     pd.DataFrame(rows).to_csv(output, index=False)
 
 
+def write_h3_tests(df: pd.DataFrame, output: Path) -> None:
+    """H3: paired neutral-key interaction with stratified bootstrap."""
+    conditions = [
+        "enforced_ra",
+        "enforced_ar",
+        "enforced_ra_neutral",
+        "enforced_ar_neutral",
+    ]
+    rows = []
+    rng = np.random.default_rng(6180)
+    n_bootstrap = 10000
+
+    for model, group in df.groupby("model"):
+        subset = group.loc[group["condition"].isin(conditions)]
+
+        if subset.empty:
+            continue
+
+        pivot = subset.pivot(
+            index=["task", "item_id"],
+            columns="condition",
+            values="correct",
+        )
+
+        if not set(conditions).issubset(pivot.columns):
+            continue
+
+        paired = pivot[conditions].dropna()
+
+        if paired.empty:
+            continue
+
+        values = paired.astype(float)
+
+        standard = (
+            values["enforced_ar"] - values["enforced_ra"]
+        )
+        neutral = (
+            values["enforced_ar_neutral"]
+            - values["enforced_ra_neutral"]
+        )
+        interaction = neutral - standard
+
+        # Resample matched items within each task.
+        task_labels = paired.index.get_level_values("task")
+        task_groups = [
+            interaction.to_numpy()[task_labels == task]
+            for task in sorted(task_labels.unique())
+        ]
+
+        samples = np.empty(n_bootstrap)
+
+        for b in range(n_bootstrap):
+            total = 0.0
+
+            for values_task in task_groups:
+                indices = rng.integers(
+                    0, len(values_task), size=len(values_task)
+                )
+                total += values_task[indices].sum()
+
+            samples[b] = total / len(paired)
+
+        low, high = np.percentile(samples, [2.5, 97.5])
+
+        rows.append({
+            "model": model,
+            "n": len(paired),
+            "standard_order_effect": float(standard.mean()),
+            "neutral_order_effect": float(neutral.mean()),
+            "interaction": float(interaction.mean()),
+            "ci_low": float(low),
+            "ci_high": float(high),
+            "n_bootstrap": n_bootstrap,
+        })
+
+    pd.DataFrame(rows).to_csv(output, index=False)
+
+
 def plot_failure_breakdown(
     df: pd.DataFrame, output: Path
 ) -> None:
@@ -481,6 +560,9 @@ def main() -> None:
     )
     write_neutral_key_tests(
         df, tables / "neutral_vs_standard_tost.csv"
+    )
+    write_h3_tests(
+        df, tables / "h3_order_interaction.csv"
     )
     plot_failure_breakdown(
         df, figures / "failure_breakdown_by_model.png"
