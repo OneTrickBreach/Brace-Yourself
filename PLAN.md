@@ -108,7 +108,7 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 - [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every enforced, answer-only and two-pass output is schema-valid with keys in order.
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
-- [ ] **Top-up** (gate passed): Qwen and Gemma done. Llama has 7 of 8 jobs. Phi hasn't started. Paused Dec 1 because the GPU is shared; the same command resumes it. Robustness checks come after.
+- [x] **Top-up done Dec 2** (gate passed): the 819 GSM8K top-up items for all 4 models, 32 jobs. Every job is complete with each item once. Every enforced, answer-only and two-pass output is schema-valid with keys in order. GSM8K now has all 1,319 test items. Robustness checks come next.
 
 Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
 
@@ -143,7 +143,8 @@ The lanes connect only through these files. Build against the format with fake d
 | **Dec 1** | Pilot + gate decision (passed) → **`main` done for all 4 models and all 3 tasks** |
 | Dec 2–3 | Extractor check → scoring **freeze** → score `main` → first tables and figures → poster and video |
 | Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
-| Dec 4–8 | Top-up (gate passed) and robustness checks |
+| Dec 2 | Top-up done (all 4 models) |
+| Dec 4–8 | Robustness checks |
 | **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form |
 | Dec 7–11 | Presentation week: async Q&A in the showcase gallery (our questions due Dec 11, 6pm) |
 | Dec 8–10 | Error audit, final stats and figures |
