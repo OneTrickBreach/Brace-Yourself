@@ -7,7 +7,7 @@
 | | Requirement |
 |---|---|
 | **Poster** | PNG/JPG (PDF also accepted on Canvas), **landscape 40" × 27"**, ≥ 250 PPI, **< 15 MB**. Visual, minimal text. |
-| **Video** | **< 4 min**, our own voices (**no AI-generated voice**). Shared by URL (unlisted YouTube, Google Drive or OneDrive), viewable without asking for access. |
+| **Video** | **3–4 min, under 4 min**. Real voices only (**no AI-generated voice**). The brief does not require every member to speak or a camera, so one narrator is fine. Shared by URL (unlisted YouTube, Google Drive or OneDrive), viewable without asking for access. The gallery form calls it a "Demo Video", so show what works (screenshots of the pipeline and its outputs in the slides). |
 | **Canvas** | Poster as the file; video URL as a submission comment. |
 | **Showcase form** (MS Lists, one per team) | Project Title, TeamID (**Team 15**, Canvas groups), Team Members, Abstract (100–150 words), Poster image, Demo Video URL. To change it after submitting, email the course staff; don't submit twice. |
 | **Async Q&A** | Each of us asks ≥ 1 meaningful question on ≥ 2 other teams' cards by **Fri Dec 11, 6pm**. We answer the questions on our card by **Mon Dec 14, 6pm**. |
@@ -28,6 +28,30 @@ Poster layout, from the course guide (`_archive/course-materials/M2/`, local onl
 - A QR code to the repo is a good idea.
 
 The course templates are 48×36, 36×24 and 24×18 in, so whichever we use must be resized to 40×27.
+
+## Video plan (agreed Dec 1)
+
+Steps:
+1. Vivek makes the slides.
+2. Ishan writes a script for each slide.
+3. Vivek records the voice-over over the slides.
+
+The slides need numbers, so the results slide waits for the scoring freeze; use a placeholder until then.
+
+Aim for about 3:40 (20 seconds of slack under the 4-minute limit) and roughly 8 slides:
+
+| # | Slide | ~Time | Content |
+|---|---|---|---|
+| 1 | Opening | 0:15 | Title, Team 15, names |
+| 2 | Why it matters | 0:30 | Apps force LLM output into JSON. Does that hurt reasoning, and is it the format or the field order? |
+| 3 | Questions + design | 0:35 | H1–H3. The 3×2 grid (free / prompted / enforced × R→A / A→R) plus answer-only, two-pass and neutral keys. 4 models, 3 tasks |
+| 4 | Pipeline | 0:30 | vLLM + XGrammar (grammar-enforced JSON), strict scoring into truncated / format fail / wrong / correct |
+| 5 | What's working | 0:30 | Screenshots: a run, an enforced JSON output, a key-order check. All main runs done: 4 models × 3 tasks |
+| 6 | Results so far | 0:40 | Headline figure (stacked buckets), first H2/H3 numbers, the answer-first truncation finding, Gemma/Phi fencing JSON |
+| 7 | Plan for the last week | 0:30 | Top-up + robustness, error audit (150 failures), M3 paper. Who does what, plus risks |
+| 8 | Closing | 0:10 | One-line takeaway, repo QR |
+
+The plan slide must name owners ("who's doing them" is in the brief). Team contributions go on the poster.
 
 ## Abstract for the showcase form (draft, update the last sentence after the main runs)
 
