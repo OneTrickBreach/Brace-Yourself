@@ -121,14 +121,14 @@ python scripts/analyze.py --experiment main                     # 4. tables and 
 | Last Letter builder (`data/processed/last_letter.jsonl`, neutral-key subset) | Done (Pranav, PR #6) |
 | `prompts.py` + `prompts/templates.yaml` wording | Done (Vivek, PR #3/#4); frozen at the pilot |
 | `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2). All 4 models benchmarked with the final prompts on GSM8K and Sports (`results/benchmarks/`). |
-| `scoring/extract.py` + `scoring/metrics.py` | Done (Pranav, PR #6; Last Letter fix PR #9). Freezes after the extractor check |
+| `scoring/extract.py` + `scoring/metrics.py` | Done (Pranav, PR #6; fixes PR #9 Last Letter, PR #14 GSM8K worked answers). Freezes after the extractor check (`scripts/extractor_check.py`) |
 | TOST, mixed-effects model, H2/H3 tests, `scripts/analyze.py`, plots | Done (Vivek, PR #8/#10) |
 | Runs | Pilot and `main` done Dec 1 (all 4 models, all 3 tasks). GSM8K top-up in progress. `*.meta.json` in `results/generations/` |
 
 Pilot checks to pass before the main runs (Dec 1, see PLAN.md):
 1. Keys are emitted in schema order (including whitespace and `additionalProperties` handling).
 2. Throughput and VRAM fit on the RTX 5070 Ti (12 GB). Apply the top-up gate.
-3. The extractor is validated on 50 hand-checked items.
+3. The extractor is validated on 50 hand-checked items ([how](data/annotations/README.md)).
 
 ## Schedule
 

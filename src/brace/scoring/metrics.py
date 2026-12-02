@@ -219,6 +219,7 @@ def score_record(
             extracted_answer = extract_answer(
                 output,
                 condition,
+                answer_type=answer_type,
             )
 
         detected_order = free_text_order(output)
