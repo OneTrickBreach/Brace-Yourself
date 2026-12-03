@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
@@ -35,7 +36,7 @@ labels = [
 # 1. Accuracy heatmap: all core conditions and tasks.
 fig, axes = plt.subplots(1, 3, figsize=(17, 5.5))
 
-for ax, task, task_name in zip(axes, tasks, task_names):
+for ax, task, task_name in zip(axes, tasks, task_names, strict=True):
     subset = df[df["task"] == task]
     matrix = subset.pivot(
         index="model", columns="condition", values="accuracy"
@@ -110,7 +111,7 @@ plt.close(fig)
 # 3. Output length by task, using only six core conditions.
 fig, axes = plt.subplots(1, 3, figsize=(17, 5.5))
 
-for ax, task, task_name in zip(axes, tasks, task_names):
+for ax, task, task_name in zip(axes, tasks, task_names, strict=True):
     subset = df[(df["task"] == task) & df["condition"].isin(conditions)]
     matrix = subset.pivot(
         index="model", columns="condition",
