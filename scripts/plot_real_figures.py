@@ -18,7 +18,7 @@ df = pd.read_csv(SOURCE / "accuracy_summary.csv")
 h3 = pd.read_csv(SOURCE / "h3_order_interaction.csv")
 
 models = ["qwen3-4b", "gemma3-4b", "phi4-mini", "llama31-8b"]
-names = ["Qwen 3", "Gemma 3", "Phi-4", "Llama 3.1"]
+names = ["Qwen 3", "Gemma 3", "Phi-4-mini", "Llama 3.1"]
 tasks = ["gsm8k", "last_letter", "sports_understanding"]
 task_names = ["GSM8K", "Last Letter", "Sports Understanding"]
 
