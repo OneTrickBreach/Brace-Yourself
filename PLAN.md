@@ -97,7 +97,7 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
 
 ### Lane D: runs (Ishan's GPU; Colab for anything in parallel)
 - [x] **Pilot (Dec 1), all 3 tasks, all 4 models.** GSM8K + Sports ran first; Last Letter (with its neutral-key jobs) followed after PR #6, with the same results on every check below. Phi fences prompted Last Letter JSON too (0/10).
-  - **Key order: 0 violations.** Every enforced, answer-only and two-pass output is schema-valid with keys in schema order. Two-pass writes both passes. VRAM fits, no crashes.
+  - **Key order: 0 violations.** Every finished enforced, answer-only and two-pass output is schema-valid with keys in schema order (truncated ones stop mid-JSON). Two-pass writes both passes. VRAM fits, no crashes.
   - **Gemma wraps prompted JSON in ```` ```json ```` fences every time** (0/18 parse strictly; Phi 1/5). Strict parsing counts that as `format_fail`, as pre-registered; the lenient re-score strips fences. Prompts were **not** reworded: pilot items are test items and are not for tuning.
   - Free-text A→R also hits the token cap on GSM8K (Gemma 2/5, Llama 3/5), the same reconciliation loop as in JSON A→R.
 - [x] **Gate: passed.** About 4.8 GPU-hours for `main` and 7.6 with the top-up (benchmarks, final prompts), well inside Dec 8. So we run the top-up after `main`.
@@ -109,10 +109,24 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
   - Labels: [`data/annotations/extractor_check.csv`](data/annotations/extractor_check.csv).
 - [x] **Freeze, Dec 2.** Prompts (v1) and all three datasets are frozen as of Dec 1 (Last Letter with PR #6). The extractor and scoring are frozen as of `a8e5743` (PR #6 + #9 + #14). Any later scoring change is reported in the paper as a deviation.
 - [x] **Scored and analysed, Dec 2:** `main` and the top-up were scored with the frozen scorer: 70,144 records, all 1,319 GSM8K items. Tables and the headline figure are in `results/tables/main+topup/` and `results/figures/main+topup/`, from `python scripts/analyze.py --experiment main topup`.
-- [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every enforced, answer-only and two-pass output is schema-valid with keys in order.
+  - 78,412 generations in total; 70,144 are scored, because two-pass counts only its pass 2.
+- **Dec 2 review: what the main results do and don't show.** These go into the paper. The frozen scorer stays primary; nothing here changes it.
+  1. **Free-text A→R mostly scores revised answers.** The frozen rule reads the answer after the *last* `Answer:` marker. In `free_ar`, Qwen writes a second `Answer:` after its reasoning in 48.5% of GSM8K outputs and 87.4% of Last Letter outputs (Gemma: 31.5% on GSM8K). JSON A→R can't do that.
+     - Scored on the first answer, Qwen `free_ar` drops from 74.1% to 28.4% on GSM8K and from 66.2% to 0.2% on Last Letter; Gemma GSM8K from 32.3% to 9.9%. That puts them at the JSON A→R level.
+     - Llama and Phi are unaffected.
+     - Sensitivity table: `results/tables/main+topup/free_text_first_answer.csv` (`scripts/free_text_first_answer.py`).
+     - Any figure with `free_ar` (the accuracy grid, the failure breakdown) needs that caveat in its caption.
+  2. **H2 is supported for 1 of 4 models.** The pre-registered test is TOST, ±2 points, pooled over tasks. Only Gemma passes (+0.05, 90% CI −1.3 to +1.4), and only because its GSM8K loss (−2.4) and Last Letter gain (+7.2) cancel. Qwen and Phi are within 0.2 points of free text on GSM8K, but lose 9.0 and 23.0 points on Last Letter. Llama loses 27.1 on GSM8K and 58.2 on Last Letter. Report the per-task differences next to the pooled test.
+  3. **H3 is small and depends on the task.** The interaction's 95% CI excludes 0 for Gemma, Llama and Phi, so names do matter somewhat.
+     - On GSM8K the interaction is −2.7 to +5.0 points, against an order cost of 48–77.
+     - On Last Letter, A→R is 0% with either key set, so the whole interaction comes from neutral keys *lowering* R→A (Gemma 27% → 11%).
+     - Limitation: the neutral-key prompts still describe each field's role ("field_a contains your reasoning"), and their wording differs slightly from the standard prompts.
+  4. **Gemma fences every prompted-JSON output.** 4,134 of 4,134 start with ```` ```json ````. Strict scoring calls them format failures, or truncated where they hit the cap. Lenient scoring recovers them: GSM8K `prompted_ra` is 85.7% lenient vs 84.5% enforced.
+  5. **Answer-first vs the no-reasoning floor.** Qwen and Gemma `enforced_ar` sit at the answer-only floor. Phi and Llama are about 3.5–3.9 points *below* it.
+- [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every finished enforced, answer-only and two-pass output is schema-valid with keys in order. Truncated ones are not, because they stop at the token cap.
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
-- [x] **Top-up done Dec 2** (gate passed): the 819 GSM8K top-up items for all 4 models, 32 jobs. Every job is complete with each item once. Every enforced, answer-only and two-pass output is schema-valid with keys in order. GSM8K now has all 1,319 test items. Robustness checks come next.
+- [x] **Top-up done Dec 2** (gate passed): the 819 GSM8K top-up items for all 4 models, 32 jobs. Every job is complete with each item once. Every finished enforced, answer-only and two-pass output is schema-valid with keys in order. GSM8K now has all 1,319 test items. Robustness checks come next.
 - [ ] **Robustness reruns (Dec 4–8), configs ready.** Each runs on the same 300 GSM8K items: the neutral-key GSM8K items, as PLAN's defaults say. Each runs the 6 core conditions only. Answer-only and two-pass are left out, since they barely truncate and don't enter H1 or H2.
 
   | Experiment | What changes vs `main` | Generations | Where |
