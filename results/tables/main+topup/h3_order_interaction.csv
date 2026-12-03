@@ -1,0 +1,5 @@
+model,n,standard_order_effect,neutral_order_effect,interaction,ci_low,ci_high,n_bootstrap
+gemma3-4b,500,-0.556,-0.508,0.048,0.01,0.086,10000
+llama31-8b,500,-0.398,-0.34,0.058,0.01,0.106,10000
+phi4-mini,500,-0.456,-0.42,0.036,0.004,0.07,10000
+qwen3-4b,500,-0.632,-0.61,0.022,-0.014,0.06,10000

@@ -53,8 +53,16 @@ Aim for about 3:40 (20 seconds of slack under the 4-minute limit) and roughly 8 
 
 The plan slide must name owners ("who's doing them" is in the brief). Team contributions go on the poster.
 
-## Abstract for the showcase form (draft, update the last sentence after the main runs)
+## Abstract for the showcase form (draft with main-run numbers, 148 words)
 
-> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask what the cost actually comes from: the output constraint, the order in which reasoning and answer are generated, or the meaning of the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON (vLLM + XGrammar), each with reasoning-first and answer-first field orders, plus answer-only, two-pass and neutral-key controls. Every output is classed as truncated, format failure, wrong or correct, so format failures are kept apart from reasoning errors. Early results on development items point to field order: answering first cuts GSM8K accuracy in every model (Qwen: 96% → 36%), while the cost of the JSON constraint itself ranges from none (Qwen, Phi) to 18 points (Llama).
+> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask what the cost actually comes from: the output constraint, the order in which reasoning and answer are generated, or the meaning of the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON (vLLM + XGrammar), each with reasoning-first and answer-first field orders, plus answer-only, two-pass and neutral-key controls. Every output is classed as truncated, format failure, wrong or correct, so format failures are kept apart from reasoning errors. Field order dominates: answering first cuts enforced-JSON GSM8K accuracy from 54–92% to 9–27% in every model and Last Letter to 0%, and neutral key names barely shrink this cost. With reasoning first, the constraint itself costs 0–6 points (Gemma, Qwen, Phi) but 31 for Llama.
 
-The numbers are GSM8K train items (`results/benchmarks/`). Replace them with main-run numbers before submitting. Llama's "18 points" is too low: the benchmark checker misses free-text answers written as working. The shared scorer, with PR #14, gives about 35 on the same items (`free_ra` 96% vs `enforced_ra` 61%).
+Where the numbers come from:
+- They are main + top-up results (`results/tables/main+topup/`), scored with the frozen scorer.
+- **Order:** `enforced_ra` vs `enforced_ar` in `accuracy_summary.csv`.
+- **Constraint cost:** H2, `enforced_ra` − `free_ra` pooled over the 3 tasks (`h2_tost.csv`):
+  - Gemma +0.05 points, equivalent within ±2;
+  - Qwen −2.6 points;
+  - Phi −5.8 points;
+  - Llama −31.2 points.
+- **Neutral keys:** H3 (`h3_order_interaction.csv`). The answer-first cost is 2–6 points smaller with `field_a`/`field_b` keys than with the standard keys, against a cost of 40–63 points with the standard keys.

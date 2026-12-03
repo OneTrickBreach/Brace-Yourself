@@ -3,6 +3,7 @@
 Usage:
     python3 scripts/analyze.py --demo
     python3 scripts/analyze.py --experiment main
+    python3 scripts/analyze.py --experiment main topup    # pooled: all 1,319 GSM8K items
     python3 scripts/analyze.py --experiment main --fit-mixed
 
 Demo output is synthetic and must not be reported as experimental evidence.
@@ -529,7 +530,10 @@ def write_mixed_models(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment", default="main")
+    parser.add_argument(
+        "--experiment", nargs="+", default=["main"],
+        help="scored experiment(s); several are pooled, e.g. main topup",
+    )
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--fit-mixed", action="store_true")
     args = parser.parse_args()
@@ -538,9 +542,11 @@ def main() -> None:
         df = make_demo()
         name = "demo"
     else:
-        name = args.experiment
-        scored_dir = RESULTS_DIR / "scored" / name
-        df = load_scored(scored_dir)
+        name = "+".join(args.experiment)
+        df = pd.concat(
+            [load_scored(RESULTS_DIR / "scored" / e) for e in args.experiment],
+            ignore_index=True,
+        )
 
     validate_scored(df)
 
