@@ -31,3 +31,14 @@ Before the scoring freeze we check the answer extractor against a person on 50 *
 - **Strict-correct vs hand-correct.**
 - **How many format failures still contain an answer a person can read.**
 - **Lenient-correct vs hand-correct.**
+
+**Result (Dec 2, labelled by Vivek):**
+
+| Check | Result |
+|---|---|
+| Extraction agreement, format-valid outputs | **49/49** (95% Wilson CI 92.7–100%): GSM8K 19/19, Last Letter 15/15, Sports 15/15 |
+| Strict-correct = hand-correct, format-valid outputs | 49/49 |
+| Format failures where a person still finds an answer | 1/1 (Gemma, fenced JSON) |
+| Lenient-correct = hand-correct, all 50 outputs | 50/50 |
+
+One caveat for the paper. Row 11 (`llama31-8b/gsm8k/free_ra/gsm8k-0633`, answer written as `75 / 15 = 5`) agrees only because of the PR #14 rule, and that rule was written while this sheet was being built. Without it, agreement is 48/49.
