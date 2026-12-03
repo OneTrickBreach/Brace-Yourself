@@ -5,7 +5,7 @@
 CS6180 Generative AI (Fall 2026) final project.
 **Team:** Ishan Biswas · Pranav Gupta · Vivek Gopalakrishnan Iyer
 
-> **Status:** the harness, data and scoring are being built in parallel. The pilot runs Dec 1.
+> **Status (Dec 2):** all runs are done: pilot, `main`, and the GSM8K top-up. Scoring is frozen at `a8e5743`, and the first results are in `results/tables/main+topup/`. Robustness reruns are in progress. Read PLAN.md's "Dec 2 review" before quoting numbers.
 > **👉 Who does what, and when: [PLAN.md](PLAN.md).**
 > **Design of record:** [M1 proposal](docs/M1%20project%20Proposal.pdf), with the updates in PLAN.md. **Team rules:** [charter](docs/Project%20Charter.pdf).
 

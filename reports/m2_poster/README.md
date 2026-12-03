@@ -45,23 +45,31 @@ The script, timed at about 3:30, is in [video_script.md](video_script.md) and in
 | 3 | Design | 0:30 | 3 formats × 2 orders, answer-only / two-pass / neutral-key controls, 4 models, 3 tasks |
 | 4 | Pipeline | 0:25 | Data → prompts → vLLM + XGrammar → strict scoring; the four buckets; the statistics |
 | 5 | What works today | 0:25 | A real enforced output; 144/144 jobs; 35,160/35,160 valid with keys in order; extractor 49/49 |
-| 6 | Result 1: order | 0:35 | GSM8K bar chart: answer-first falls to the answer-only floor; Last Letter 0%; the Qwen "rde" → "rntet" output |
-| 7 | Result 2: constraint + names | 0:35 | H2 interval plot (Gemma 0, Qwen −2.6, Phi −5.8, Llama −31.2); neutral keys shrink the order cost by only 2–6 pts; Gemma fences 98.5% of prompted JSON |
+| 6 | Result 1: order | 0:40 | GSM8K bar chart: answer-first falls to the answer-only floor or below; Last Letter 0%; the Qwen "rde" → "rntet" output; free text hides it (Qwen revises; first answer 28%) |
+| 7 | Result 2: constraint + names | 0:35 | Per-task cost chart: within 2.4 points on GSM8K for 3 models, Last Letter up to −58; H2 holds for Gemma only (a cancellation); neutral names hurt reasoning-first on Last Letter; Gemma fences every prompted-JSON output |
 | 8 | Plan for the last week | 0:30 | Robustness reruns, error audit, final stats, M3 paper: owners, dates, risks |
 | 9 | Takeaway | 0:10 | "If you need JSON, put the reasoning first." |
 
 The repo is private, so the deck has no QR code.
 
-## Abstract for the showcase form (draft with main-run numbers, 148 words)
+## Abstract for the showcase form (draft with main-run numbers, 145 words; revised after the Dec 2 review)
 
-> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask what the cost actually comes from: the output constraint, the order in which reasoning and answer are generated, or the meaning of the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON (vLLM + XGrammar), each with reasoning-first and answer-first field orders, plus answer-only, two-pass and neutral-key controls. Every output is classed as truncated, format failure, wrong or correct, so format failures are kept apart from reasoning errors. Field order dominates: answering first cuts enforced-JSON GSM8K accuracy from 54–92% to 9–27% in every model and Last Letter to 0%, and neutral key names barely shrink this cost. With reasoning first, the constraint itself costs 0–6 points (Gemma, Qwen, Phi) but 31 for Llama.
+> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask whether the cost comes from the output constraint, the order in which reasoning and answer are generated, or the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON (vLLM + XGrammar), each with reasoning-first and answer-first field orders, plus answer-only, two-pass and neutral-key controls. Every output is classed as truncated, format failure, wrong or correct. Field order dominates: answering first cuts enforced-JSON GSM8K accuracy from 54–92% to 9–27%, at or below the no-reasoning floor, and Last Letter to 0% in every model. With reasoning first, JSON stays within 2.4 points of free text on GSM8K for three models but costs Llama 27 points, and Last Letter costs up to 58.
 
-Where the numbers come from:
-- They are main + top-up results (`results/tables/main+topup/`), scored with the frozen scorer.
-- **Order:** `enforced_ra` vs `enforced_ar` in `accuracy_summary.csv`.
-- **Constraint cost:** H2, `enforced_ra` − `free_ra` pooled over the 3 tasks (`h2_tost.csv`):
-  - Gemma +0.05 points, equivalent within ±2;
-  - Qwen −2.6 points;
-  - Phi −5.8 points;
-  - Llama −31.2 points.
-- **Neutral keys:** H3 (`h3_order_interaction.csv`). The answer-first cost is 2–6 points smaller with `field_a`/`field_b` keys than with the standard keys, against a cost of 40–63 points with the standard keys.
+Where the numbers come from (main + top-up, `results/tables/main+topup/`, frozen scorer):
+- **Order:** `enforced_ra` vs `enforced_ar` vs `answer_only` in `accuracy_summary.csv`. Qwen and Gemma sit at the answer-only floor; Phi and Llama are about 3.5–3.9 points below it.
+- **Constraint cost** (`enforced_ra` − `free_ra`, `accuracy_summary.csv`), in points:
+
+  | | GSM8K | Last Letter | Sports | Pooled H2 (`h2_tost.csv`) |
+  |---|---|---|---|---|
+  | Qwen3-4B | −0.2 | −9.0 | −2.0 | −2.6 |
+  | Gemma-3-4B | −2.4 | +7.2 | −1.6 | +0.05, the only one equivalent within ±2 |
+  | Phi-4-mini | +0.1 | −23.0 | −2.0 | −5.8 |
+  | Llama-3.1-8B | −27.1 | −58.2 | +1.2 | −31.2 |
+
+  H2 ("equivalent for most models") holds for 1 of 4, and Gemma's pooled zero is a cancellation across tasks.
+- **Neutral keys** (H3, `h3_order_interaction.csv`):
+  - The interaction is small but nonzero for 3 models: 2–6 points against an order cost of 40–63.
+  - On Last Letter it comes from neutral keys lowering *reasoning-first* (Gemma 27% → 11%), since answer-first is 0% either way.
+  - See PLAN.md, "Dec 2 review".
+- **Free-text answer-first** is scored on the model's last `Answer:`, which is often a revision (PLAN.md, "Dec 2 review"). Don't quote `free_ar` numbers without the first-answer column from `free_text_first_answer.csv`.
