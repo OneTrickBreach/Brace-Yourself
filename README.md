@@ -104,7 +104,7 @@ python scripts/prepare_data.py                                  # 1. build data/
 python scripts/run_generation.py --experiment pilot --dry-run   # 2a. print the job plan and generation counts
 python scripts/run_generation.py --experiment pilot             # 2b. generate (GPU)
 python scripts/score.py --experiment pilot                      # 3. validity, key order, extraction, correctness
-python scripts/analyze.py --experiment main                     # 4. tables and figures for the poster and paper
+python scripts/analyze.py --experiment main topup               # 4. tables and figures (main + top-up pooled)
 ```
 
 ## Implementation status

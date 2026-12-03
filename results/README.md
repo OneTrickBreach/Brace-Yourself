@@ -7,6 +7,12 @@
 | `tables/` | Aggregate CSVs that back every number in the poster and paper | **Yes** |
 | `figures/` | Final figures (PDF/PNG) used in the poster and paper | **Yes** |
 
+`tables/` and `figures/` have one folder per analysis.
+- **`main+topup/` is the primary analysis:** all 1,319 GSM8K items, 500 Last Letter and 248 Sports, from `python scripts/analyze.py --experiment main topup`.
+- `main/` has the 500-first GSM8K wave only.
+
+Both use the scorer frozen on Dec 2 (`a8e5743`).
+
 ## Generation record format
 
 Path: `generations/<experiment>/<model>/<task>/<condition>.jsonl`. One line per generation:

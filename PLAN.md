@@ -108,6 +108,7 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
   - The one format failure (Gemma, fenced JSON) still holds an answer a person can read; lenient scoring matches the hand label on 50/50.
   - Labels: [`data/annotations/extractor_check.csv`](data/annotations/extractor_check.csv).
 - [x] **Freeze, Dec 2.** Prompts (v1) and all three datasets are frozen as of Dec 1 (Last Letter with PR #6). The extractor and scoring are frozen as of `a8e5743` (PR #6 + #9 + #14). Any later scoring change is reported in the paper as a deviation.
+- [x] **Scored and analysed, Dec 2:** `main` and the top-up were scored with the frozen scorer: 70,144 records, all 1,319 GSM8K items. Tables and the headline figure are in `results/tables/main+topup/` and `results/figures/main+topup/`, from `python scripts/analyze.py --experiment main topup`.
 - [x] **All 4 models, full `main`, done Dec 1.** All 3 tasks, every condition, neutral-key subset included: 112 jobs, each `meta.json` complete. Every enforced, answer-only and two-pass output is schema-valid with keys in order.
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
