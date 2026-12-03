@@ -113,6 +113,14 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
 - [x] **Top-up done Dec 2** (gate passed): the 819 GSM8K top-up items for all 4 models, 32 jobs. Every job is complete with each item once. Every enforced, answer-only and two-pass output is schema-valid with keys in order. GSM8K now has all 1,319 test items. Robustness checks come next.
+- [ ] **Robustness reruns (Dec 4–8), configs ready.** Each runs on the same 300 GSM8K items: the neutral-key GSM8K items, as PLAN's defaults say. Each runs the 6 core conditions only. Answer-only and two-pass are left out, since they barely truncate and don't enter H1 or H2.
+  | Experiment | What changes vs `main` | Generations | Where |
+  |---|---|---|---|
+  | `robust_long` | `max_tokens` 2,048 (was 1,024) | 7,200 | laptop GPU |
+  | `robust_seed1`–`3` | temperature 0.7, seeds 1, 2 and 3 | 3 × 7,200 | laptop GPU |
+  | `robust_llama_fp16` | Llama at bf16 (`llama31-8b-fp16`, pinned base model) | 1,800 | Colab (16 GB of weights don't fit 12 GB) |
+
+  The laptop part is about 28,800 generations, roughly 3 GPU-hours at `main`'s throughput.
 
 Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
 

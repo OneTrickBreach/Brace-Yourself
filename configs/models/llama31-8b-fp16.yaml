@@ -1,0 +1,14 @@
+# Llama-3.1-8B-Instruct at 16-bit: the quantization reference for llama31-8b (4-bit AWQ).
+# Robustness check 3 (PLAN.md): does the 4-bit build explain Llama's large JSON cost?
+# ~16 GB of weights do NOT fit the 12 GB laptop GPU, so this runs on Colab (an L4 or A100).
+# Values from llama31-8b.yaml's fp16_reference block (pinned Nov 29).
+name: llama31-8b-fp16
+hf_id: meta-llama/Llama-3.1-8B-Instruct
+revision: 0e9e39f249a16976918f6564b8830bc894c89659  # pinned Nov 29 (access granted that day)
+dtype: bfloat16
+quantization: null
+max_model_len: 4096
+gpu_memory_utilization: 0.90  # Colab GPU, no display sharing it
+license: Llama 3.1 Community License
+gated: true                 # needs HF_TOKEN with access to meta-llama/Llama-3.1-8B-Instruct
+run_priority: 3

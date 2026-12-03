@@ -121,7 +121,9 @@ def select_items(job: Job, experiment: dict[str, Any],
         ids = [i for i in load_subset_ids("neutral_key_subset.json", processed_dir)
                if i in by_id]
     else:
-        ids = load_subset_ids(f"{job.subset}.json", processed_dir)
+        # A subset file may list several tasks' ids (robustness reuses neutral_key_subset.json);
+        # keep this task's. The count check below still catches a missing or mistyped id.
+        ids = [i for i in load_subset_ids(f"{job.subset}.json", processed_dir) if i in by_id]
     chosen = [by_id[i] for i in ids]
     if len(chosen) != job.n_items:
         raise ValueError(f"{job.task}/{job.condition}: {len(chosen)} items for subset "

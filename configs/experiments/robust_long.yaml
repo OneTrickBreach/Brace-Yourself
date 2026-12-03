@@ -1,0 +1,24 @@
+# Robustness check 1 (PLAN.md, Dec 4-8): the 2,048-token budget. Does the A->R truncation
+# (and so the order effect) shrink when the cap is doubled? Same 300 GSM8K items as every
+# robustness check (the neutral-key GSM8K items, inside GSM8K-500), core conditions only:
+# answer-only never truncates and two-pass almost never does (0-0.7% in main).
+# Per model: 6 × 300 = 1,800 generations; 7,200 across 4 models.
+name: robust_long
+models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]
+tasks: [gsm8k]
+conditions: [core]
+
+item_subsets:
+  gsm8k: {file: neutral_key_subset.json, n_items: 300}
+
+decoding:
+  temperature: 0.0          # greedy, as in main
+  max_tokens: 2048          # main: 1,024. Prompt + 2,048 fits every model's max_model_len (4,096)
+  seed: 6180
+
+structured_outputs:         # identical to main
+  backend: xgrammar
+  disable_any_whitespace: false
+  max_whitespace: 8
+
+output_dir: results/generations/robust_long

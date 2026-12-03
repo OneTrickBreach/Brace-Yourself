@@ -1,0 +1,23 @@
+# Robustness check 3 (PLAN.md): Llama at 16-bit vs the 4-bit build used everywhere else.
+# Runs on Colab (llama31-8b-fp16 does not fit 12 GB). Same 300 GSM8K items and decoding as
+# main, core conditions only; compare with llama31-8b on the same items in main.
+# 6 × 300 = 1,800 generations.
+name: robust_llama_fp16
+models: [llama31-8b-fp16]
+tasks: [gsm8k]
+conditions: [core]
+
+item_subsets:
+  gsm8k: {file: neutral_key_subset.json, n_items: 300}
+
+decoding:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 6180
+
+structured_outputs:
+  backend: xgrammar
+  disable_any_whitespace: false
+  max_whitespace: 8
+
+output_dir: results/generations/robust_llama_fp16
