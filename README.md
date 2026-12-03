@@ -5,7 +5,7 @@
 CS6180 Generative AI (Fall 2026) final project.
 **Team:** Ishan Biswas · Pranav Gupta · Vivek Gopalakrishnan Iyer
 
-> **Status (Dec 2):** all runs are done: pilot, `main`, and the GSM8K top-up. Scoring is frozen at `a8e5743`, and the first results are in `results/tables/main+topup/`. Robustness reruns are in progress. Read PLAN.md's "Dec 2 review" before quoting numbers.
+> **Status (Dec 3):** all main runs are done: pilot, `main`, and the GSM8K top-up. Scoring is frozen at `a8e5743`, and the results are in `results/tables/main+topup/`. The laptop robustness reruns (2,048 tokens, 3 sampled seeds) are done, in `results/tables/robustness/`; Llama at 16-bit is still to run on Colab. Read PLAN.md's "Dec 2 review" and robustness results before quoting numbers.
 > **👉 Who does what, and when: [PLAN.md](PLAN.md).**
 > **Design of record:** [M1 proposal](docs/M1%20project%20Proposal.pdf), with the updates in PLAN.md. **Team rules:** [charter](docs/Project%20Charter.pdf).
 
