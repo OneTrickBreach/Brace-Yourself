@@ -135,6 +135,8 @@ people.forEach(([ini, name, role], i) => {
   const photo = path.join(ROOT, "_archive/headshots", `${ini}.jpg`);
   const img = fs.existsSync(photo) ? photo : path.join(__dirname, `placeholder_${ini}.png`);
   s.addImage({ path: img, x, y: 3.0, w: 1.25, h: 1.25, rounding: true, altText: `Headshot of ${name}`, objectName: `Headshot ${ini}` });
+  // Thin ring, so a photo with a white background still reads as a circle.
+  s.addShape(pres.shapes.OVAL, { x, y: 3.0, w: 1.25, h: 1.25, line: { color: "BDBDBD", width: 1 }, objectName: `Ring ${ini}` });
   s.addText(name, tb({ x, y: 4.42, w: 3.6, h: 0.35, fontSize: 16, bold: true, objectName: `Name ${ini}` }));
   s.addText(role, tb({ x, y: 4.8, w: 3.6, h: 0.5, fontSize: 12, color: MUTED, objectName: `Role ${ini}` }));
 });
