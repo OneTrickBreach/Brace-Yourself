@@ -29,29 +29,28 @@ Poster layout, from the course guide (`_archive/course-materials/M2/`, local onl
 
 The course templates are 48×36, 36×24 and 24×18 in, so whichever we use must be resized to 40×27.
 
-## Video plan (agreed Dec 1)
+## Video plan (updated Dec 2)
 
 Steps:
-1. Vivek makes the slides.
-2. Ishan writes a script for each slide.
+1. Ishan makes the slides and the per-slide script. The deck is a Claude Slides artifact, shared from its Share menu; it downloads as .pptx or PDF.
+2. Ishan adds the three headshots to slide 1.
 3. Vivek records the voice-over over the slides.
 
-The slides need numbers, so the results slide waits for the scoring freeze; use a placeholder until then.
-
-Aim for about 3:40 (20 seconds of slack under the 4-minute limit) and roughly 8 slides:
+The script, timed at about 3:30, is in [video_script.md](video_script.md) and in each slide's speaker notes. The 9 slides:
 
 | # | Slide | ~Time | Content |
 |---|---|---|---|
-| 1 | Opening | 0:15 | Title, Team 15, **names + a headshot of each of us (required)** |
-| 2 | Why it matters | 0:30 | Apps force LLM output into JSON. Does that hurt reasoning, and is it the format or the field order? |
-| 3 | Questions + design | 0:35 | H1–H3. The 3×2 grid (free / prompted / enforced × R→A / A→R) plus answer-only, two-pass and neutral keys. 4 models, 3 tasks |
-| 4 | Pipeline | 0:30 | vLLM + XGrammar (grammar-enforced JSON), strict scoring into truncated / format fail / wrong / correct |
-| 5 | What's working | 0:30 | Screenshots: a run, an enforced JSON output, a key-order check. All main runs done: 4 models × 3 tasks |
-| 6 | Results so far | 0:40 | Headline figure (stacked buckets), first H2/H3 numbers, the answer-first truncation finding, Gemma/Phi fencing JSON |
-| 7 | Plan for the last week | 0:30 | Top-up + robustness, error audit (150 failures), M3 paper. Who does what, plus risks |
-| 8 | Closing | 0:10 | One-line takeaway, repo QR |
+| 1 | Cover | 0:12 | Title, Team 15, **names + a headshot of each of us (required)**, who did what |
+| 2 | The problem | 0:25 | JSON changes three things at once: constraint, order, field names |
+| 3 | Design | 0:30 | 3 formats × 2 orders, answer-only / two-pass / neutral-key controls, 4 models, 3 tasks |
+| 4 | Pipeline | 0:25 | Data → prompts → vLLM + XGrammar → strict scoring; the four buckets; the statistics |
+| 5 | What works today | 0:25 | A real enforced output; 144/144 jobs; 35,160/35,160 valid with keys in order; extractor 49/49 |
+| 6 | Result 1: order | 0:35 | GSM8K bar chart: answer-first falls to the answer-only floor; Last Letter 0%; the Qwen "rde" → "rntet" output |
+| 7 | Result 2: constraint + names | 0:35 | H2 interval plot (Gemma 0, Qwen −2.6, Phi −5.8, Llama −31.2); neutral keys shrink the order cost by only 2–6 pts; Gemma fences 98.5% of prompted JSON |
+| 8 | Plan for the last week | 0:30 | Robustness reruns, error audit, final stats, M3 paper: owners, dates, risks |
+| 9 | Takeaway | 0:10 | "If you need JSON, put the reasoning first." |
 
-The plan slide must name owners ("who's doing them" is in the brief). Team contributions go on the poster.
+The repo is private, so the deck has no QR code.
 
 ## Abstract for the showcase form (draft with main-run numbers, 148 words)
 
