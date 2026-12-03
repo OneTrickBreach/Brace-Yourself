@@ -33,7 +33,7 @@ The course templates are 48×36, 36×24 and 24×18 in, so whichever we use must 
 
 Steps:
 1. Ishan makes the slides and the per-slide script. The deck is [Brace_Yourself_M2_video.pptx](Brace_Yourself_M2_video.pptx), with the script as each slide's speaker notes. It's built by [deck/build_deck.js](deck/build_deck.js) from the results tables and the script.
-2. Headshots on slide 1: Ishan's is in. Pranav and Vivek send theirs to Ishan, or swap them in PowerPoint (right-click the grey circle > Change Picture).
+2. Headshots on slide 1: all three are in (Dec 3; Pranav's and Vivek's from their LinkedIn photos, cropped to leave out the #OpenToWork frame). The source photos stay in the gitignored `_archive/headshots/`.
 3. Vivek records the voice-over over the slides.
 
 The script, timed at about 3:40, is in [video_script.md](video_script.md) and in each slide's speaker notes. The 9 slides:
