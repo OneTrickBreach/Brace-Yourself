@@ -2,8 +2,8 @@
 
 One narrator (Vivek) reads this over the slides; no camera. The same text is in each slide's speaker notes.
 
-- About 525 words: 3:30 at 150 words a minute, 3:45 at 140, under the 4:00 limit either way.
-- Numbers come from `results/tables/main+topup/` (frozen scorer, Dec 2), revised after the Dec 2 review (PLAN.md).
+- About 540 words: 3:37 at 150 words a minute, 3:52 at 140, under the 4:00 limit either way.
+- Numbers come from `results/tables/main+topup/` (frozen scorer, Dec 2), revised after the Dec 2 review (PLAN.md). Slide 8's robustness numbers come from `results/tables/robustness/` (Dec 3).
 
 | # | Slide | Time | Script |
 |---|---|---|---|
@@ -14,11 +14,11 @@ One narrator (Vivek) reads this over the slides; no camera. The same text is in 
 | 5 | What works today | 0:25 | What works today: every generation run is complete, 144 jobs, including the full 1,319-question GSM8K test set. Every grammar-constrained output that finished is valid JSON, with its keys in the order we asked for. And before looking at any main results, we froze the scorer and checked it against blind hand labels: 49 out of 49 agreed. |
 | 6 | Result 1: order | 0:40 | Result one: order. With enforced JSON and reasoning first, GSM8K accuracy is 54 to 92 percent. Put the answer first and it drops to 9 to 27 percent, at or below the answer-only floor, the dashed line. On Last Letter, answer-first JSON scores zero for all four models. On the right is why: Qwen commits to “rde”, then reasons its way to the correct “rntet”, but the answer field is already written. Free text hides this: Qwen often writes a second answer after its reasoning, and on its first answer it scores only 28 percent. |
 | 7 | Result 2: constraint and names | 0:35 | Result two: the constraint itself, with reasoning first. On GSM8K, enforced JSON stays within about two points of free text for Qwen, Gemma and Phi, while Llama loses 27. Last Letter is harsher: Phi loses 23 points and Llama 58. So our pre-registered equivalence test passes only for Gemma, and only because its loss and gain cancel across tasks. Renaming the keys barely changes the answer-first penalty, but it does hurt reasoning-first on Last Letter. |
-| 8 | Plan for the last week | 0:30 | For the last week: Ishan reruns 300 GSM8K items with a 2,048-token budget, with sampled decoding, and with Llama at 16-bit instead of 4-bit. All three of us audit 150 failures and code their causes. Vivek finishes the statistics and figures, and we split the paper three ways. The main risk is GPU time on one shared laptop; if we fall behind, we drop the reruns in a fixed order. |
+| 8 | Plan for the last week | 0:30 | For the last week. We already reran 300 GSM8K items with a doubled token budget and three sampled seeds. Both results hold: answer-first JSON stays at or below the no-reasoning floor, and Llama still loses 25 to 33 points to the grammar. Next, Ishan runs Llama at 16-bit on Colab, all three of us audit 150 failures, Vivek finishes the statistics and figures, and we split the paper three ways. The main risk is Colab time; without it, 16-bit Llama becomes a stated limitation. |
 | 9 | Takeaway | 0:10 | The takeaway: if you need JSON, put the reasoning first. Field order costs far more than the format. Thanks for watching. |
 
 ## Recording tips
 
-- **Timing:** read at a normal pace and time the first take. Over 3:50 means trimming slide 3 or 7 first.
+- **Timing:** read at a normal pace and time the first take. Over 3:55 means trimming slide 3 or 7 first.
 - **Setup:** present the deck full screen and record the screen plus your microphone (for example OBS, or PowerPoint's Record feature after downloading the deck as .pptx).
 - **Upload:** unlisted YouTube, or Drive/OneDrive with "anyone with the link can view".

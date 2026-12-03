@@ -47,14 +47,14 @@ The script, timed at about 3:30, is in [video_script.md](video_script.md) and in
 | 5 | What works today | 0:25 | A real enforced output; 144/144 jobs; 35,160/35,160 valid with keys in order; extractor 49/49 |
 | 6 | Result 1: order | 0:40 | GSM8K bar chart: answer-first falls to the answer-only floor or below; Last Letter 0%; the Qwen "rde" → "rntet" output; free text hides it (Qwen revises; first answer 28%) |
 | 7 | Result 2: constraint + names | 0:35 | Per-task cost chart: within 2.4 points on GSM8K for 3 models, Last Letter up to −58; H2 holds for Gemma only (a cancellation); neutral names hurt reasoning-first on Last Letter; Gemma fences every prompted-JSON output |
-| 8 | Plan for the last week | 0:30 | Robustness reruns, error audit, final stats, M3 paper: owners, dates, risks |
+| 8 | Plan for the last week | 0:30 | Robustness done Dec 3 (2,048 tokens, 3 sampled seeds: both results hold); still to do: 16-bit Llama on Colab, error audit, final stats, M3 paper. Owners, dates, risks |
 | 9 | Takeaway | 0:10 | "If you need JSON, put the reasoning first." |
 
 The repo is private, so the deck has no QR code.
 
-## Abstract for the showcase form (draft with main-run numbers, 145 words; revised after the Dec 2 review)
+## Abstract for the showcase form (148 words; revised after the Dec 2 review, robustness added Dec 3)
 
-> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask whether the cost comes from the output constraint, the order in which reasoning and answer are generated, or the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON (vLLM + XGrammar), each with reasoning-first and answer-first field orders, plus answer-only, two-pass and neutral-key controls. Every output is classed as truncated, format failure, wrong or correct. Field order dominates: answering first cuts enforced-JSON GSM8K accuracy from 54–92% to 9–27%, at or below the no-reasoning floor, and Last Letter to 0% in every model. With reasoning first, JSON stays within 2.4 points of free text on GSM8K for three models but costs Llama 27 points, and Last Letter costs up to 58.
+> Applications increasingly force LLM outputs into JSON, and studies disagree on whether this hurts reasoning. We ask whether the cost comes from the output constraint, the order of reasoning and answer, or the field names. Four open models (Qwen3-4B, Gemma-3-4B, Llama-3.1-8B, Phi-4-mini) solve GSM8K, Last Letter Concatenation and BIG-Bench Hard Sports Understanding in free text, prompted JSON and grammar-enforced JSON, each in both field orders, plus answer-only, two-pass and neutral-key controls. Scoring separates format failures and truncation from wrong answers. Field order dominates: answering first cuts enforced-JSON GSM8K accuracy from 54–92% to 9–27%, at or below the no-reasoning floor, and Last Letter to 0% in every model. With reasoning first, JSON stays within 2.4 points of free text on GSM8K for three models but costs Llama 27 points, and Last Letter costs up to 58. Order effects and Llama's JSON cost survive a doubled token budget and sampling.
 
 Where the numbers come from (main + top-up, `results/tables/main+topup/`, frozen scorer):
 - **Order:** `enforced_ra` vs `enforced_ar` vs `answer_only` in `accuracy_summary.csv`. Qwen and Gemma sit at the answer-only floor; Phi and Llama are about 3.5–3.9 points below it.
