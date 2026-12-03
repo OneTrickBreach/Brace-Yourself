@@ -1,0 +1,23 @@
+# Robustness check 2 (PLAN.md): sampled decoding, temperature 0.7, three seeds (this is seed 1;
+# robust_seed2 / robust_seed3 differ only in seed and output_dir). Does the greedy result hold
+# under sampling? Same 300 GSM8K items as every robustness check, core conditions only.
+# Per model: 6 × 300 = 1,800 generations per seed; 21,600 for 3 seeds × 4 models.
+name: robust_seed1
+models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]
+tasks: [gsm8k]
+conditions: [core]
+
+item_subsets:
+  gsm8k: {file: neutral_key_subset.json, n_items: 300}
+
+decoding:
+  temperature: 0.7          # PLAN.md default (frozen Dec 1)
+  max_tokens: 1024          # as in main
+  seed: 1
+
+structured_outputs:         # identical to main
+  backend: xgrammar
+  disable_any_whitespace: false
+  max_whitespace: 8
+
+output_dir: results/generations/robust_seed1

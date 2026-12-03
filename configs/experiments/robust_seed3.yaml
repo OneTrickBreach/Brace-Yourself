@@ -1,0 +1,20 @@
+# Robustness check 2, seed 3 (see robust_seed1.yaml).
+name: robust_seed3
+models: [qwen3-4b, gemma3-4b, llama31-8b, phi4-mini]
+tasks: [gsm8k]
+conditions: [core]
+
+item_subsets:
+  gsm8k: {file: neutral_key_subset.json, n_items: 300}
+
+decoding:
+  temperature: 0.7
+  max_tokens: 1024
+  seed: 3
+
+structured_outputs:
+  backend: xgrammar
+  disable_any_whitespace: false
+  max_whitespace: 8
+
+output_dir: results/generations/robust_seed3
