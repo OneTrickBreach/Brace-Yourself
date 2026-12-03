@@ -192,7 +192,7 @@ The lanes connect only through these files. Build against the format with fake d
 
 ## If we fall behind
 
-Drop these in this order:
+Drop these in this order. 1–3 are done as of Dec 3, so only 4 and 5 are left to drop.
 1. GSM8K top-up
 2. Sampled-seed robustness check
 3. 2,048-token rerun (use the "finished in every condition" subset instead)
