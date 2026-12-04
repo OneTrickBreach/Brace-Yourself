@@ -21,6 +21,8 @@ The brief asks for three parts, plus an opening and next steps:
 2. **Methods, pipeline, progress.** The 3×2 grid plus controls, the 4 models, vLLM + XGrammar, scoring buckets. Include what works (screenshots welcome) and who did what.
 3. **Results & future work.** First main-run figures (`results/figures/`), key insights, then the plan for the last week: what's left, who does it, and the risks.
 
+**The poster (Dec 4):** [Brace_Yourself_M2_poster.pdf](Brace_Yourself_M2_poster.pdf) (vector, 40×27 in) and [Brace_Yourself_M2_poster.jpg](Brace_Yourself_M2_poster.jpg) (10,000×6,750 px, 250 PPI, 5 MB). It's built by [poster/build_poster.py](poster/build_poster.py), which reads every result number from `results/tables/`; the Khoury logo is the one in the course template.
+
 Poster layout, from the course guide (`_archive/course-materials/M2/`, local only):
 - A title band about 15% of the height, with names, Khoury College / Northeastern, and the logo.
 - Then three columns: intro and background | method | results and conclusion.
