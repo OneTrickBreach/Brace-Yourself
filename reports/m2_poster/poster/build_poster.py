@@ -264,7 +264,7 @@ def build_html(n: dict) -> str:
     x = [0.9, 13.9, 26.9]  # column lefts, inches
     people = [("Ishan Biswas", "Generation harness (vLLM + XGrammar) and all runs"),
               ("Pranav Gupta", "Last Letter data, answer extraction and scoring"),
-              ("Vivek Gopalakrishnan Iyer", "GSM8K and Sports data, prompts and statistics")]
+              ("Vivek Gopalakrishnan Iyer", "GSM8K and Sports data, Prompt Implementation, Statistical Analysis")]
     names = "".join(f'<div class="abs person" style="left:{x[i]}in"><b>{p}</b><span>{r}</span></div>'
                     for i, (p, r) in enumerate(people))
     chip = lambda text, col: f'<span class="chip" style="background:{col}">{text}</span>'  # noqa: E731
@@ -397,11 +397,15 @@ Northeastern University"></div>
 def main() -> None:
     n = load_numbers()
     with tempfile.TemporaryDirectory() as tmp:
-        html = Path(tmp) / "poster.html"
+        html, pdf = Path(tmp) / "poster.html", Path(tmp) / "poster.pdf"
         html.write_text(build_html(n), encoding="utf-8")
         subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer", "--print-to-pdf-no-header",
                         f"--user-data-dir={Path(tmp) / 'profile'}", "--virtual-time-budget=5000",
-                        f"--print-to-pdf={OUT_PDF}", html.as_uri()], check=True, capture_output=True, timeout=180)
+                        f"--print-to-pdf={pdf}", html.as_uri()], check=True, capture_output=True, timeout=180)
+        if not pdf.exists():
+            raise RuntimeError("Chrome wrote no PDF")
+        # Chrome fails silently on a locked target (e.g. the PDF open in a viewer), so copy instead.
+        shutil.copyfile(pdf, OUT_PDF)
         if os.environ.get("POSTER_HTML"):  # keep the HTML for debugging
             shutil.copy(html, os.environ["POSTER_HTML"])
     print("wrote", OUT_PDF)
