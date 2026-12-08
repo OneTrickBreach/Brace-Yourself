@@ -1,0 +1,6 @@
+stratum,condition,n,scorer_error,escaping,parse_failure,premature_commitment,truncation,reasoning_error,other,disagree,reaches_gold_yes
+json_cost,enforced_ra,51,0,0,0,0,0,48,3,0,1
+order,enforced_ar,51,0,0,0,51,0,0,0,0,24
+prompted,prompted_ar,23,0,1,8,14,0,0,0,0,8
+prompted,prompted_ra,9,0,0,3,0,0,6,0,0,2
+free_text,free_ra,26,1,0,0,0,0,25,0,0,1

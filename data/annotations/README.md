@@ -5,7 +5,8 @@ Hand labels. Committed: they are small and needed to reproduce the paper.
 | File | What | Written by |
 |---|---|---|
 | `extractor_check.csv` | The extractor check: 50 pilot outputs, hand label vs extractor | `scripts/extractor_check.py evaluate` |
-| `error_audit.csv` *(after Dec 10)* | The error audit: 150 failures + 10 shared rows, one code each | `scripts/error_audit.py summarize` |
+| `error_audit.csv` | The error audit: 150 failures + 10 shared rows, one code each (shared rows by majority) | `scripts/error_audit.py summarize` |
+| `error_audit_shared.csv` | The 10 shared rows as each of the three coded them, for the agreement figure | `scripts/error_audit.py summarize` |
 
 ## Extractor check (PLAN.md, lane D)
 
@@ -61,7 +62,7 @@ Each of us gets 50 rows of our own plus **10 shared rows** that all three of us 
 **Steps:**
 1. `python scripts/error_audit.py sample` writes `results/scored/audit/error_audit_sheet_{ishan,pranav,vivek}.csv` and the key file. That folder is gitignored, because the sheets hold raw outputs. The sheets don't show the model.
 2. Fill in `code`, `reaches_gold` and, if needed, `second_code` and `notes` for every row (Excel or Google Sheets). Keep the file name; it tells the script who coded it.
-3. `python scripts/error_audit.py summarize --labels <the 3 filled sheets>` checks the codes, reports agreement on the shared rows and writes `error_audit.csv` here: ids and codes, no output text.
+3. `python scripts/error_audit.py summarize --labels <the 3 filled sheets>` checks the codes, reports agreement on the shared rows and writes `error_audit.csv` and `error_audit_shared.csv` here (ids and codes, no output text), plus the counts by stratum and condition to `results/tables/main+topup/error_audit.csv`.
 
 **Columns you read:** `task`, `format` (which condition), `question`, `gold` (the right answer), `scored_answer` (what the scorer took as the model's answer), `bucket` (`wrong`, `format_fail` or `truncated`), `finish_reason` (`length` means it hit the token cap) and `output` (the full model output).
 

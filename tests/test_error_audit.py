@@ -94,3 +94,43 @@ def test_read_sheet_rejects_unknown_codes(tmp_path):
                    encoding="utf-8-sig")
     with pytest.raises(SystemExit):
         ea.read_sheet(bad)
+
+
+def test_summarize_end_to_end(tmp_path):
+    """Synthetic key + filled sheets -> majority on shared rows, the shared file, the table."""
+    rows = ea.draw(fake_records())
+    key = tmp_path / "key.csv"
+    with open(key, "w", encoding="utf-8", newline="") as f:
+        w = ea.csv.DictWriter(f, fieldnames=ea.KEY_FIELDS)
+        w.writeheader()
+        w.writerows({k: r[k] for k in ea.KEY_FIELDS} for r in rows)
+    shared = [r["audit_id"] for r in rows if r["shared"] == "yes"]
+    split = {shared[0]: ("parse_failure", "parse_failure", "other"),   # 2-1 majority
+             shared[1]: ("escaping", "other", "truncation")}           # no majority
+    sheets = []
+    for c, coder in enumerate(ea.CODERS):
+        path = tmp_path / f"error_audit_sheet_{coder}.csv"
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            w = ea.csv.DictWriter(f, fieldnames=["audit_id", "code", "second_code",
+                                                 "reaches_gold"])
+            w.writeheader()
+            for r in rows:
+                if r["coder"] in (coder, "all"):
+                    code = split.get(r["audit_id"], ("reasoning_error",) * 3)[c]
+                    w.writerow({"audit_id": r["audit_id"], "code": code, "second_code": "",
+                                "reaches_gold": "yes" if c else "no"})
+        sheets.append(path)
+    out, shared_out, table = (tmp_path / n for n in ("out.csv", "shared.csv", "table.csv"))
+    ea.cmd_summarize(sheets, key, out, shared_out, table)
+
+    got = {r["audit_id"]: r for r in ea.csv.DictReader(open(out, encoding="utf-8"))}
+    assert len(got) == len(rows)
+    assert got[shared[0]]["code"] == "parse_failure" and got[shared[0]]["coded_by"] == "all"
+    assert got[shared[1]]["code"] == "disagree"
+    assert got[shared[2]]["reaches_gold"] == "yes"  # 2 of 3 coders said yes
+    assert len(list(ea.csv.DictReader(open(shared_out, encoding="utf-8")))) == 3 * ea.N_SHARED
+    tab = list(ea.csv.DictReader(open(table, encoding="utf-8")))
+    assert sum(int(t["n"]) for t in tab) == len(rows)
+    assert sum(int(t["disagree"]) for t in tab) == 1
+    assert {(t["stratum"], t["condition"]) for t in tab} >= {("json_cost", "enforced_ra"),
+                                                             ("order", "enforced_ar")}
