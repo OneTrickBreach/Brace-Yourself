@@ -159,10 +159,26 @@ Raw generations go to the team Drive, not git. Only the `*.meta.json` files are 
 |---|---|---|
 | M2 poster: 40×27 in landscape, < 15 MB. Spec: [`reports/m2_poster/README.md`](reports/m2_poster/README.md). **Done Dec 4:** [PDF](reports/m2_poster/Brace_Yourself_M2_poster.pdf) and a 250-PPI [JPG](reports/m2_poster/Brace_Yourself_M2_poster.jpg), built by `reports/m2_poster/poster/build_poster.py` from the results tables. It builds on Pranav's first draft's layout. | Ishan (Pranav drafted) | done Dec 4 |
 | M2 video: 3–4 min, real voice (no AI voice; one narrator, no camera is fine; names + headshots on slide 1 are required): intro → progress → plan for the last week (who does what, risks). Unlisted link. Ishan makes the slides and the script ([deck](reports/m2_poster/Brace_Yourself_M2_video.pptx), [script](reports/m2_poster/video_script.md), [plan](reports/m2_poster/README.md#video-plan-updated-dec-2)); Vivek records | Ishan + Vivek | draft Dec 4, final Dec 5 |
-| M2 submission: poster + video URL on Canvas, and the showcase form (title, TeamID, members, 100–150-word abstract, poster, video). One per team; abstract draft in the poster README | Ishan | Dec 6, 8pm ET |
+| M2 submission: poster + video URL on Canvas, and the showcase form (title, TeamID, members, 100–150-word abstract, poster, video). One per team; abstract draft in the poster README | Ishan | done Dec 4 (due Dec 6, 8pm ET) |
 | M2 Q&A: each of us asks ≥ 1 question on ≥ 2 other teams' cards; then we answer the questions on ours | All three | ask by Dec 11, 6pm; answer by Dec 14, 6pm |
-| Error audit: 150 failures, 50 each, plus 10 shared rows for agreement. Codes: scorer error / escaping / parse failure / premature commitment / truncation / reasoning error. Sheets from `scripts/error_audit.py sample`; how to code: [`data/annotations/README.md`](data/annotations/README.md#error-audit-planmd-lane-e) | All three | Dec 8–10 |
+| Error audit: 150 failures, 50 each, plus 10 shared rows for agreement. Codes: scorer error / escaping / parse failure / premature commitment / truncation / reasoning error. Sheets from `scripts/error_audit.py sample`; how to code: [`data/annotations/README.md`](data/annotations/README.md#error-audit-planmd-lane-e). **Done Dec 7**, results below | All three | done Dec 7 |
 | M3 paper: NeurIPS 2024 template, 7–12 pages, at least 7 references, plus the code (repo link, README, [`requirements.txt`](requirements.txt)) and each member's peer assessment | All three | Dec 12 draft, Dec 14 submit |
+
+**Error audit results (Dec 7).** All 160 rows are coded (150 own + 10 shared). Labels: [`data/annotations/error_audit.csv`](data/annotations/error_audit.csv). Each coder's codes on the shared rows: [`error_audit_shared.csv`](data/annotations/error_audit_shared.csv). Counts by stratum and condition: `results/tables/main+topup/error_audit.csv`. Rerun with `python scripts/error_audit.py summarize --labels <the 3 sheets>`.
+1. **Coders agree.** On the 10 shared rows, Fleiss' κ = 0.87 for the primary code: the three pairs agree on 9, 9 and 10 of 10. `reaches_gold` is unanimous on all 10. The one 2–1 split is a Last Letter output whose reasoning had the right letters but whose final string didn't (`other` vs `reasoning_error`). Ten rows give a wide interval, so report κ with that caveat.
+2. **The JSON cost is a reasoning cost, not a formatting one.** All 51 `json_cost` failures (enforced R→A wrong where free text was right) are valid JSON with keys in order.
+   - 48 are reasoning errors. The other 3 are `other`: two Last Letter answers that don't match the letters their reasoning worked out, and one with no worked derivation.
+   - None are escaping, parse or truncation failures.
+   - The reasoning reaches the gold answer in 1 of 51.
+3. **Answer-first fails by early commitment, and the model often works out the right answer afterwards.** All 51 `order` failures (enforced A→R wrong where R→A was right) are premature commitment; 7 of them also hit the token cap while reconciling.
+   - In 24 of 51 the reasoning written after the answer reaches the gold answer: 17 of 17 on GSM8K, 5 of 18 on Last Letter, 2 of 16 on Sports.
+   - The premature-commitment code follows almost by construction here; the `reaches_gold` rate is the finding.
+4. **Prompted JSON fails by fences and by order.** Of 32 prompted failures:
+   - 11 are parse failures, every one a Markdown ```` ```json ```` fence, some with the right answer inside;
+   - 14 are premature commitment, all in `prompted_ar`;
+   - 6 are reasoning errors, all in `prompted_ra`;
+   - 1 is escaping: LaTeX `\times` inside a JSON string, also truncated.
+5. **The scorer is rarely wrong.** One of 160 rows is a scorer error: a free-text GSM8K answer written as "≈ 33%" against gold 33. The other 25 free-text failures are reasoning errors. The frozen scorer stays primary.
 
 ---
 
@@ -187,10 +203,10 @@ The lanes connect only through these files. Build against the format with fake d
 | Dec 2 | Top-up done (all 4 models) |
 | Dec 3 | Robustness checks done on the laptop (2,048 tokens, 3 sampled seeds) |
 | Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
-| Dec 7 | Llama at 16-bit on Colab (done) |
-| **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form |
+| **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form (submitted Dec 4) |
+| Dec 7 | Llama at 16-bit on Colab; error audit coded (both done) |
 | Dec 7–11 | Presentation week: async Q&A in the showcase gallery (our questions due Dec 11, 6pm) |
-| Dec 8–10 | Error audit, final stats and figures |
+| Dec 8–10 | Final stats and figures |
 | Dec 12 | Paper draft complete (internal deadline) |
 | **Dec 14** | **M3:** NeurIPS-format report + code. Also answer the questions on our showcase card by 6pm. |
 

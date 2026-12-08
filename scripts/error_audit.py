@@ -10,7 +10,10 @@ same 10 shared rows, shuffled in, so the paper can report agreement between code
 
 The sheets hold raw outputs, so they go under results/scored/audit/ (gitignored), with a key
 file that maps each audit id to its record. Sheets don't show the model. `summarize` writes
-ids and codes only, no output text, to data/annotations/error_audit.csv (committed).
+ids and codes only, no output text (all committed):
+  data/annotations/error_audit.csv          one row per audit id (shared rows by majority)
+  data/annotations/error_audit_shared.csv   each coder's codes on the shared rows
+  results/tables/main+topup/error_audit.csv primary codes by stratum and condition
 How to code: data/annotations/README.md, "Error audit".
 """
 
@@ -59,6 +62,8 @@ REACHES = ("yes", "no")
 AUDIT_DIR = RESULTS_DIR / "scored" / "audit"
 KEY = AUDIT_DIR / "error_audit_key.csv"
 OUT = DATA_DIR / "annotations" / "error_audit.csv"
+SHARED_OUT = DATA_DIR / "annotations" / "error_audit_shared.csv"
+TABLE = RESULTS_DIR / "tables" / "main+topup" / "error_audit.csv"
 SHEET_FIELDS = ["n", "audit_id", "task", "format", "question", "gold", "scored_answer",
                 "bucket", "finish_reason", "output_tokens", "output",
                 "code", "second_code", "reaches_gold", "notes"]
@@ -244,8 +249,53 @@ def fleiss_kappa(ratings: list[list[str]], categories: tuple[str, ...]) -> float
     return None if p_e == 1 else (p_bar - p_e) / (1 - p_e)
 
 
-def cmd_summarize(labels: list[Path], out: Path = OUT) -> None:
-    with open(KEY, encoding="utf-8", newline="") as f:
+def summarize(key: dict[str, dict[str, str]],
+              sheets: dict[str, dict[str, dict[str, str]]]) -> list[dict[str, str]]:
+    """One row per audit id. Shared rows take the majority of the three coders' codes
+    (no majority = "disagree") and the majority reaches_gold."""
+    results = []
+    for aid, k in key.items():
+        if k["shared"] == "yes":
+            votes = Counter(sheets[c][aid]["code"] for c in CODERS).most_common()
+            code = votes[0][0] if votes[0][1] >= 2 else "disagree"
+            reach_votes = Counter(sheets[c][aid]["reaches_gold"] for c in CODERS)
+            reach = reach_votes.most_common(1)[0][0]
+            second, coder = "", "all"
+        else:
+            row = sheets[k["coder"]][aid]
+            code, second, reach, coder = (row["code"], row["second_code"],
+                                          row["reaches_gold"], k["coder"])
+        results.append({**{f: k[f] for f in KEY_FIELDS if f not in ("shared", "coder")},
+                        "shared": k["shared"], "coded_by": coder, "code": code,
+                        "second_code": second, "reaches_gold": reach})
+    return results
+
+
+def code_table(results: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Primary-code counts and reaches_gold per stratum and condition, for the paper."""
+    cells = sorted({(r["stratum"], r["condition"]) for r in results},
+                   key=lambda sc: (list(STRATA).index(sc[0]), sc[1]))
+    table = []
+    for stratum, cond in cells:
+        rs = [r for r in results if (r["stratum"], r["condition"]) == (stratum, cond)]
+        c = Counter(r["code"] for r in rs)
+        table.append({"stratum": stratum, "condition": cond, "n": len(rs),
+                      **{code: c[code] for code in (*CODES, "disagree")},
+                      "reaches_gold_yes": sum(r["reaches_gold"] == "yes" for r in rs)})
+    return table
+
+
+def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def cmd_summarize(labels: list[Path], key_path: Path = KEY, out: Path = OUT,
+                  shared_out: Path = SHARED_OUT, table_out: Path = TABLE) -> None:
+    with open(key_path, encoding="utf-8", newline="") as f:
         key = {r["audit_id"]: r for r in csv.DictReader(f)}
     sheets = {}
     for path in labels:
@@ -268,35 +318,24 @@ def cmd_summarize(labels: list[Path], out: Path = OUT) -> None:
         print(f"  {a} vs {b}: {agree}/{len(shared)} agree")
     kappa = fleiss_kappa(ratings, CODES)
     print(f"  Fleiss' kappa: {kappa:.2f}" if kappa is not None else "  Fleiss' kappa: n/a")
+    reach_same = sum(len({sheets[c][a]["reaches_gold"] for c in CODERS}) == 1 for a in shared)
+    print(f"  reaches_gold unanimous: {reach_same}/{len(shared)}")
 
-    results = []
-    for aid, k in key.items():
-        if k["shared"] == "yes":  # majority of the three; no majority = "disagree"
-            votes = Counter(sheets[c][aid]["code"] for c in CODERS).most_common()
-            code = votes[0][0] if votes[0][1] >= 2 else "disagree"
-            reach_votes = Counter(sheets[c][aid]["reaches_gold"] for c in CODERS)
-            reach = reach_votes.most_common(1)[0][0]
-            second, coder = "", "all"
-        else:
-            row = sheets[k["coder"]][aid]
-            code, second, reach, coder = (row["code"], row["second_code"],
-                                          row["reaches_gold"], k["coder"])
-        results.append({**{f: k[f] for f in KEY_FIELDS if f not in ("shared", "coder")},
-                        "shared": k["shared"], "coded_by": coder, "code": code,
-                        "second_code": second, "reaches_gold": reach})
-    with open(out, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(results[0]))
-        w.writeheader()
-        w.writerows(results)
+    results = summarize(key, sheets)
+    write_csv(out, results)
+    write_csv(shared_out, [{"audit_id": a, "stratum": key[a]["stratum"], "coder": c,
+                            **{f: sheets[c][a][f] for f in ("code", "second_code",
+                                                            "reaches_gold")}}
+                           for a in shared for c in CODERS])
+    table = code_table(results)
+    write_csv(table_out, table)
 
-    print("\nPrimary code by stratum (shared rows by majority):")
-    for stratum in STRATA:
-        rs = [r for r in results if r["stratum"] == stratum]
-        c = Counter(r["code"] for r in rs)
-        print(f"  {stratum:10} n={len(rs):3}  " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
-        print(f"  {'':10} reasoning reaches the gold answer: "
-              f"{sum(r['reaches_gold'] == 'yes' for r in rs)}/{len(rs)}")
-    print(f"\nwrote {out}")
+    print("\nPrimary code by stratum and condition (shared rows by majority):")
+    for t in table:
+        codes = ", ".join(f"{c} {t[c]}" for c in (*CODES, "disagree") if t[c])
+        print(f"  {t['stratum']:10} {t['condition']:12} n={t['n']:3}  {codes}")
+        print(f"  {'':23} reasoning reaches the gold answer: {t['reaches_gold_yes']}/{t['n']}")
+    print(f"\nwrote {out}\n      {shared_out}\n      {table_out}")
 
 
 def main() -> None:
