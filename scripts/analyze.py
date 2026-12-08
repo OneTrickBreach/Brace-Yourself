@@ -518,7 +518,7 @@ def write_mixed_models(
             output.write_text(
                 "BinomialBayesMixedGLM, variational Bayes\n\n"
                 + str(result.summary())
-                + "\n",
+                + f"\n\nOptimization successful: {result.optim_retvals.success}\n",
                 encoding="utf-8",
             )
             print(f"Mixed-effects model fitted: {task}")

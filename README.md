@@ -105,8 +105,15 @@ python scripts/prepare_data.py                                  # 1. build data/
 python scripts/run_generation.py --experiment pilot --dry-run   # 2a. print the job plan and generation counts
 python scripts/run_generation.py --experiment pilot             # 2b. generate (GPU)
 python scripts/score.py --experiment pilot                      # 3. validity, key order, extraction, correctness
-python scripts/analyze.py --experiment main topup               # 4. tables and figures (main + top-up pooled)
+python scripts/analyze.py --experiment main topup --fit-mixed   # 4. tables, figures, mixed-effects fits (main + top-up pooled)
+python scripts/free_text_first_answer.py                        # 5. free-text A->R scored on the first answer (sensitivity)
+python scripts/h4_sports_moderation.py                          # 6. H4: order penalty by task (descriptive table + figure)
+python scripts/h4_bootstrap.py                                  # 7. H4: bootstrap CIs, Holm-adjusted tests
+python scripts/robustness.py                                    # 8. robustness checks vs main (after scoring robust_*)
+python scripts/error_audit.py summarize --labels <3 sheets>     # 9. error audit: agreement, codes by stratum
 ```
+
+Steps 4–9 read the scored files in `results/scored/`, which are not in git (raw outputs are on the team Drive). Their outputs are committed in `results/tables/`, `results/figures/` and `data/annotations/`.
 
 ## Implementation status
 
@@ -123,8 +130,10 @@ python scripts/analyze.py --experiment main topup               # 4. tables and 
 | `prompts.py` + `prompts/templates.yaml` wording | Done (Vivek, PR #3/#4); frozen at the pilot |
 | `generation/engine.py` + `run_experiment` (vLLM + XGrammar), `scripts/benchmark.py` | Done. Unit-tested with a fake engine; verified end to end on the GPU (WSL2). All 4 models benchmarked with the final prompts on GSM8K and Sports (`results/benchmarks/`). |
 | `scoring/extract.py` + `scoring/metrics.py` | Done (Pranav, PR #6; fixes PR #9 Last Letter, PR #14 GSM8K worked answers). Frozen Dec 2 after the extractor check (`scripts/extractor_check.py`): 49/49 agreement with hand labels |
-| TOST, mixed-effects model, H2/H3 tests, `scripts/analyze.py`, plots | Done (Vivek, PR #8/#10) |
-| Runs | Pilot and `main` done Dec 1 (all 4 models, all 3 tasks). GSM8K top-up done Dec 2 (all 4 models; 1,319 GSM8K items in total). `*.meta.json` in `results/generations/` |
+| TOST, mixed-effects model, H2/H3 tests, `scripts/analyze.py`, plots | Done (Vivek, PR #8/#10); mixed-effects fits for all 3 tasks in PR #30 |
+| H4 (task moderation): `scripts/h4_sports_moderation.py`, `scripts/h4_bootstrap.py` | Done (Vivek, PR #29/#30) |
+| Robustness checks (`scripts/robustness.py`) and error audit (`scripts/error_audit.py`) | Done (PR #23/#27, PR #26/#28) |
+| Runs | Pilot and `main` done Dec 1 (all 4 models, all 3 tasks). GSM8K top-up done Dec 2 (all 4 models; 1,319 GSM8K items in total). Robustness reruns Dec 3 and Dec 7. `*.meta.json` in `results/generations/` |
 
 Pilot checks to pass before the main runs (Dec 1, see PLAN.md):
 1. Keys are emitted in schema order (including whitespace and `additionalProperties` handling).

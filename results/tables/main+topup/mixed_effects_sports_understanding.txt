@@ -17,3 +17,5 @@ item                                                                            
 ===============================================================================================================================================
 Parameter types are mean structure (M) and variance structure (V)
 Variance parameters are modeled as log standard deviations
+
+Optimization successful: True

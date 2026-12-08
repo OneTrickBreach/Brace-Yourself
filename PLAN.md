@@ -180,6 +180,16 @@ Raw generations go to the team Drive, not git. Only the `*.meta.json` files are 
    - 1 is escaping: LaTeX `\times` inside a JSON string, also truncated.
 5. **The scorer is rarely wrong.** One of 160 rows is a scorer error: a free-text GSM8K answer written as "≈ 33%" against gold 33. The other 25 free-text failures are reasoning errors. The frozen scorer stays primary.
 
+**Final stats (Dec 7, PR #29/#30).** All reproduce from the scored files with the commands in the README.
+1. **H4 is supported against GSM8K.** The enforced-JSON order penalty (R→A − A→R) is smaller on Sports than on GSM8K for all four models: by 74.1 points (Gemma), 31.5 (Llama), 61.0 (Phi) and 60.7 (Qwen). Every 95% CI is far from 0, and Holm p < 0.001 (10,000 item bootstraps, seed 6180; `results/tables/main+topup/h4_bootstrap.csv`).
+   - Against Last Letter the gap is significant for Gemma (25.8) and Qwen (55.8), but not for Llama (7.3, CI −1.0 to 15.5) or Phi (−0.1).
+   - That comparison is floor-limited. Enforced A→R is 0% on Last Letter, so its penalty equals enforced R→A accuracy, which the JSON cost has already cut (Phi 9.2%, Llama 21.4%).
+   - Sports also has little headroom: answer-only already scores 55–74%, and enforced R→A beats it by −0.4 to +11.3 points.
+2. **Mixed-effects logit per task** (variational Bayes, item random intercept, model as a fixed effect; `mixed_effects_<task>.txt`). All three converge.
+   - The enforced × answer-first interaction is −0.88 (posterior SD 0.05) on GSM8K, −5.25 (0.80) on Last Letter and 0.00 (0.08) on Sports.
+   - Last Letter's interaction terms are near-separated, because A→R is 0%.
+   - `free_ar` partly scores revised answers (Dec 2 review, item 1), and Gemma's prompted JSON is 0% under strict scoring (fences). Both feed these terms, so the paper reports them as posterior means ± SD next to the raw accuracies, not as p-values.
+
 ---
 
 ## Hand-offs
@@ -204,9 +214,9 @@ The lanes connect only through these files. Build against the format with fake d
 | Dec 3 | Robustness checks done on the laptop (2,048 tokens, 3 sampled seeds) |
 | Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
 | **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form (submitted Dec 4) |
-| Dec 7 | Llama at 16-bit on Colab; error audit coded (both done) |
+| Dec 7 | Llama at 16-bit on Colab; error audit coded; final stats (H4, mixed effects) (all done) |
 | Dec 7–11 | Presentation week: async Q&A in the showcase gallery (our questions due Dec 11, 6pm) |
-| Dec 8–10 | Final stats and figures |
+| Dec 8–11 | Paper figures and draft |
 | Dec 12 | Paper draft complete (internal deadline) |
 | **Dec 14** | **M3:** NeurIPS-format report + code. Also answer the questions on our showcase card by 6pm. |
 

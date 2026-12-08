@@ -1,16 +1,21 @@
 
 """H4: Compare enforced-JSON order penalties across tasks.
 
+    python scripts/h4_bootstrap.py
+
 Paired resampling within tasks preserves the reasoning-first/
 answer-first pairing for each question. Holm correction is applied
 across the eight model-by-task comparisons.
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scripts.analyze import load_scored
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from analyze import load_scored  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/tables/main+topup/h4_bootstrap.csv"
