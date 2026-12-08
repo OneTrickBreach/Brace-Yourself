@@ -1,0 +1,21 @@
+# Generation environment (scripts/run_generation.py): Linux or WSL2, NVIDIA GPU, CUDA 13 driver.
+# These are the versions every run's meta.json records: the laptop runs (WSL2, Python 3.12,
+# RTX 5070 Ti) and the 16-bit Llama run (Colab, Python 3.13, L4).
+#     pip install -r requirements-gen.txt && pip install -e .
+# vLLM picks its own numpy (2.3.5 here), so keep this in a separate environment from
+# requirements.txt.
+
+vllm==0.34.0
+torch==2.14.0
+xgrammar==0.2.8
+transformers==5.22.2
+
+datasets==5.2.0
+jsonschema==4.26.0
+pandas==3.1.1
+python-dotenv==1.2.4
+pyyaml==6.0.4
+scipy==1.18.1
+statsmodels==0.15.0
+tqdm==4.70.1
+matplotlib==3.11.2

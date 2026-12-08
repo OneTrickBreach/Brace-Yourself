@@ -60,7 +60,7 @@ Per model, each item gets 9 generations (6 core + answer-only + 2 two-pass), plu
 
 Each lane lists what it needs to start. Everything it needs exists after Day 0 or comes from a fake file. Owners marked *(proposed)* are a suggestion; swap freely on the group.
 
-### Day 0: setup, so every lane can start (Ishan + Claude, Nov 27; done in PR #1, merges once approved)
+### Day 0: setup, so every lane can start (Ishan, Nov 27; done in PR #1)
 - [x] Updated `configs/` to the decisions above:
   - `main` = 500-first, plus a new `topup` experiment
   - Sports = BBH 248
@@ -157,8 +157,8 @@ Raw generations go to the team Drive, not git. Only the `*.meta.json` files are 
 | M2 video: 3–4 min, real voice (no AI voice; one narrator, no camera is fine; names + headshots on slide 1 are required): intro → progress → plan for the last week (who does what, risks). Unlisted link. Ishan makes the slides and the script ([deck](reports/m2_poster/Brace_Yourself_M2_video.pptx), [script](reports/m2_poster/video_script.md), [plan](reports/m2_poster/README.md#video-plan-updated-dec-2)); Vivek records | Ishan + Vivek | draft Dec 4, final Dec 5 |
 | M2 submission: poster + video URL on Canvas, and the showcase form (title, TeamID, members, 100–150-word abstract, poster, video). One per team; abstract draft in the poster README | Ishan | Dec 6, 8pm ET |
 | M2 Q&A: each of us asks ≥ 1 question on ≥ 2 other teams' cards; then we answer the questions on ours | All three | ask by Dec 11, 6pm; answer by Dec 14, 6pm |
-| Error audit: 150 failures, 50 each, coded as parse fail / premature commitment / truncation / escaping / reasoning error | All three | Dec 8–10 |
-| M3 paper: Intro + Related (Pranav), Method + Setup (Vivek), Results + Analysis (Ishan + Claude) *(proposed)* | All three | Dec 12 draft, Dec 14 submit |
+| Error audit: 150 failures, 50 each, plus 10 shared rows for agreement. Codes: scorer error / escaping / parse failure / premature commitment / truncation / reasoning error. Sheets from `scripts/error_audit.py sample`; how to code: [`data/annotations/README.md`](data/annotations/README.md#error-audit-planmd-lane-e) | All three | Dec 8–10 |
+| M3 paper: NeurIPS 2024 template, 7–12 pages, at least 7 references, plus the code (repo link, README, [`requirements.txt`](requirements.txt)) and each member's peer assessment | All three | Dec 12 draft, Dec 14 submit |
 
 ---
 

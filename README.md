@@ -80,15 +80,16 @@ Everything above is encoded in [`configs/`](configs/). `pytest` checks it agains
 
 ## Setup
 
-Scoring, analysis and tests run on any OS. **Generation needs Linux or WSL2 with CUDA**, because vLLM does not run natively on Windows.
+Scoring, analysis and tests run on any OS. **Generation needs Linux or WSL2 with CUDA**, because vLLM does not run natively on Windows. [`requirements.txt`](requirements.txt) pins the scoring and analysis stack, and [`requirements-gen.txt`](requirements-gen.txt) pins the generation stack (vLLM 0.34.0, torch 2.14.0, xgrammar 0.2.8, transformers 5.22.2), as recorded in every run's `meta.json`. `pyproject.toml` has the same packages with looser bounds (`pip install -e ".[dev]"`, `".[gen]"`).
 
 ```bash
 # inside WSL2 (Ubuntu) or Linux
 git clone https://github.com/OneTrickBreach/Brace-Yourself.git
 cd Brace-Yourself
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"        # core + tests
-pip install -e ".[gen]"        # + vLLM (Linux/WSL2 + CUDA only)
+pip install -r requirements.txt && pip install -e . --no-deps   # the exact versions we used
+# for generation instead (Linux/WSL2 + CUDA only), in its own venv:
+#   pip install -r requirements-gen.txt && pip install -e .
 cp .env.example .env           # add HF_TOKEN (Gemma is gated)
 pytest                         # all green = configs are consistent
 ```
