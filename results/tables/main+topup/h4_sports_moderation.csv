@@ -1,0 +1,13 @@
+model,task,order_penalty_pp
+gemma3-4b,gsm8k,74.90523123578468
+gemma3-4b,last_letter,26.6
+gemma3-4b,sports_understanding,0.8064516129032251
+llama31-8b,gsm8k,45.640636846095525
+llama31-8b,last_letter,21.4
+llama31-8b,sports_understanding,14.11290322580645
+phi4-mini,gsm8k,70.28051554207732
+phi4-mini,last_letter,9.2
+phi4-mini,sports_understanding,9.274193548387089
+qwen3-4b,gsm8k,65.50416982562548
+qwen3-4b,last_letter,60.6
+qwen3-4b,sports_understanding,4.838709677419361
