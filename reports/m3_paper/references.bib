@@ -1,134 +1,242 @@
-% Seeded from the reference list of the submitted M1 proposal (docs/M1 project Proposal.pdf).
-% Each entry carries only the fields printed there. Before M3, complete the full author lists
-% and add DOIs/URLs where missing, checking every entry against its source.
-% Keys follow <firstauthor><year><firstword>.
+% References for the M3 report. Keys follow <firstauthor><year><firstword>.
+% The 16 M1-proposal references are kept; author lists completed where known.
+% "and others" marks lists we did not transcribe in full.
 
-@misc{tam2024letme,
-  author       = {Tam, Z. R. and others},
-  title        = {Let Me Speak Freely? {A} Study on the Impact of Format Restrictions on Performance of Large Language Models},
-  year         = {2024},
-  eprint       = {2408.02442},
-  archivePrefix = {arXiv}
+% --- Format restrictions and the "format tax" ---------------------------------------------
+
+@inproceedings{tam2024letme,
+  author    = {Tam, Zhi Rui and Wu, Cheng-Kuang and Tsai, Yi-Lin and Lin, Chieh-Yen and Lee, Hung-yi and Chen, Yun-Nung},
+  title     = {Let Me Speak Freely? {A} Study on the Impact of Format Restrictions on Performance of Large Language Models},
+  booktitle = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing: Industry Track},
+  year      = {2024},
+  note      = {arXiv:2408.02442}
 }
 
 @misc{kurt2024saywhat,
-  author       = {Kurt, W.},
+  author       = {Kurt, Will},
   title        = {Say What You Mean: A Response to ``{Let Me Speak Freely}''},
-  howpublished = {.txt blog},
+  howpublished = {.txt blog, \url{https://blog.dottxt.ai/say-what-you-mean.html}},
   year         = {2024}
 }
 
 @misc{castillo2024structured,
-  author       = {Castillo, D.},
+  author       = {Castillo, Dylan},
   title        = {Structured Outputs Can Hurt the Performance of {LLMs}},
-  howpublished = {Blog post},
+  howpublished = {Blog post, \url{https://dylancastillo.co/posts/say-what-you-mean-sometimes.html}},
   month        = dec,
   year         = {2024}
 }
 
 @misc{castillo2024gemini,
-  author       = {Castillo, D.},
+  author       = {Castillo, Dylan},
   title        = {The Good, the Bad, and the Ugly of {Gemini}'s Structured Outputs},
-  howpublished = {Blog post},
+  howpublished = {Blog post, \url{https://dylancastillo.co/posts/gemini-structured-outputs.html}},
   month        = dec,
-  year         = {2024},
-  url          = {https://dylancastillo.co/posts/gemini-structured-outputs.html}
-}
-
-@misc{geng2025jsonschemabench,
-  author       = {Geng, S. and others},
-  title        = {{JSONSchemaBench}: A Rigorous Benchmark of Structured Outputs for Language Models},
-  year         = {2025},
-  eprint       = {2501.10868},
-  archivePrefix = {arXiv}
-}
-
-@misc{nguyen2026thinking,
-  author       = {Nguyen, N. T. H. and others},
-  title        = {Thinking Before Constraining: A Unified Decoding Framework for Large Language Models},
-  year         = {2026},
-  eprint       = {2601.07525},
-  archivePrefix = {arXiv}
-}
-
-@inproceedings{banerjee2025crane,
-  author       = {Banerjee, D. and others},
-  title        = {{CRANE}: Reasoning with Constrained {LLM} Generation},
-  booktitle    = {International Conference on Machine Learning (ICML)},
-  year         = {2025}
-}
-
-@inproceedings{park2024grammar,
-  author       = {Park, K. and others},
-  title        = {Grammar-Aligned Decoding},
-  booktitle    = {Advances in Neural Information Processing Systems (NeurIPS)},
   year         = {2024}
 }
 
-@inproceedings{wei2022chain,
-  author       = {Wei, J. and others},
-  title        = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
-  booktitle    = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year         = {2022}
-}
-
-@misc{lanham2023measuring,
-  author       = {Lanham, T. and others},
-  title        = {Measuring Faithfulness in Chain-of-Thought Reasoning},
-  year         = {2023},
-  eprint       = {2307.13702},
-  archivePrefix = {arXiv}
-}
-
-@misc{cobbe2021training,
-  author       = {Cobbe, K. and others},
-  title        = {Training Verifiers to Solve Math Word Problems},
-  year         = {2021},
-  eprint       = {2110.14168},
-  archivePrefix = {arXiv}
-}
-
-@article{srivastava2023beyond,
-  author       = {Srivastava, A. and others},
-  title        = {Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models},
-  journal      = {Transactions on Machine Learning Research (TMLR)},
-  year         = {2023}
-}
-
-@inproceedings{dong2025xgrammar,
-  author       = {Dong, Y. and others},
-  title        = {{XGrammar}: Flexible and Efficient Structured Generation Engine for Large Language Models},
-  booktitle    = {Proceedings of Machine Learning and Systems (MLSys)},
-  year         = {2025}
-}
-
-@inproceedings{kwon2023efficient,
-  author       = {Kwon, W. and others},
-  title        = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
-  booktitle    = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
-  year         = {2023}
+@misc{geng2025jsonschemabench,
+  author        = {Geng, Saibo and Cooper, Hudson and Moskal, Micha{\l} and others},
+  title         = {{JSONSchemaBench}: A Rigorous Benchmark of Structured Outputs for Language Models},
+  year          = {2025},
+  howpublished  = {arXiv:2501.10868}
 }
 
 @inproceedings{kumar2026structure,
-  author       = {Kumar, V. and {Kanishka} and Mandora, B.},
-  title        = {Structure Tax: How Structured Output Affects {LLMs} Performance},
-  booktitle    = {Proceedings of AACL-IJCNLP},
-  pages        = {4620--4644},
-  year         = {2026},
-  url          = {https://aclanthology.org/2026.aacl-long.209/}
+  author    = {Kumar, Vineet and {Kanishka} and Mandora, Bhuvanesh},
+  title     = {Structure Tax: How Structured Output Affects {LLMs} Performance},
+  booktitle = {Proceedings of AACL-IJCNLP},
+  pages     = {4620--4644},
+  year      = {2026},
+  url       = {https://aclanthology.org/2026.aacl-long.209/}
 }
 
 @misc{lee2026format,
-  author       = {Lee, I. Y. and D'Antoni, L. and Berg-Kirkpatrick, T.},
-  title        = {The Format Tax},
-  year         = {2026},
-  eprint       = {2604.03616},
-  archivePrefix = {arXiv}
+  author        = {Lee, Ivan Yee and D'Antoni, Loris and Berg-Kirkpatrick, Taylor},
+  title         = {The Format Tax},
+  year          = {2026},
+  howpublished  = {arXiv:2604.03616}
+}
+
+% --- Constrained decoding --------------------------------------------------------------------
+
+@misc{willard2023efficient,
+  author        = {Willard, Brandon T. and Louf, R{\'e}mi},
+  title         = {Efficient Guided Generation for Large Language Models},
+  year          = {2023},
+  howpublished  = {arXiv:2307.09702}
+}
+
+@inproceedings{dong2025xgrammar,
+  author    = {Dong, Yixin and Ruan, Charlie F. and Cai, Yaxing and Lai, Ruihang and Xu, Ziyi and Zhao, Yilong and Chen, Tianqi},
+  title     = {{XGrammar}: Flexible and Efficient Structured Generation Engine for Large Language Models},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year      = {2025}
+}
+
+@inproceedings{park2024grammar,
+  author    = {Park, Kanghee and Wang, Jiayu and Berg-Kirkpatrick, Taylor and Polikarpova, Nadia and D'Antoni, Loris},
+  title     = {Grammar-Aligned Decoding},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024}
+}
+
+@inproceedings{banerjee2025crane,
+  author    = {Banerjee, Debangshu and Suresh, Tarun and Ugare, Shubham and Misailovic, Sasa and Singh, Gagandeep},
+  title     = {{CRANE}: Reasoning with Constrained {LLM} Generation},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2025}
+}
+
+@misc{nguyen2026thinking,
+  author        = {Nguyen, Ngoc Trinh Hung and Silva, Alonso and Zumot, Laith and Tupikina, Liubov and Aghasaryan, Armen and Alam, Mehwish},
+  title         = {Thinking Before Constraining: A Unified Decoding Framework for Large Language Models},
+  year          = {2026},
+  howpublished  = {arXiv:2601.07525}
+}
+
+@inproceedings{kwon2023efficient,
+  author    = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  title     = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+  year      = {2023}
+}
+
+% --- Reasoning and faithfulness --------------------------------------------------------------
+
+@inproceedings{wei2022chain,
+  author    = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le, Quoc and Zhou, Denny},
+  title     = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022}
+}
+
+@inproceedings{kojima2022large,
+  author    = {Kojima, Takeshi and Gu, Shixiang Shane and Reid, Machel and Matsuo, Yutaka and Iwasawa, Yusuke},
+  title     = {Large Language Models are Zero-Shot Reasoners},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022}
+}
+
+@misc{lanham2023measuring,
+  author        = {Lanham, Tamera and Chen, Anna and Radhakrishnan, Ansh and others},
+  title         = {Measuring Faithfulness in Chain-of-Thought Reasoning},
+  year          = {2023},
+  howpublished  = {arXiv:2307.13702}
+}
+
+@inproceedings{turpin2023language,
+  author    = {Turpin, Miles and Michael, Julian and Perez, Ethan and Bowman, Samuel R.},
+  title     = {Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+% --- Tasks -----------------------------------------------------------------------------------
+
+@misc{cobbe2021training,
+  author        = {Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, Lukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and Hesse, Christopher and Schulman, John},
+  title         = {Training Verifiers to Solve Math Word Problems},
+  year          = {2021},
+  howpublished  = {arXiv:2110.14168}
+}
+
+@article{srivastava2023beyond,
+  author  = {Srivastava, Aarohi and others},
+  title   = {Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models},
+  journal = {Transactions on Machine Learning Research (TMLR)},
+  year    = {2023}
 }
 
 @inproceedings{suzgun2023challenging,
-  author       = {Suzgun, M. and Scales, N. and Sch{\"a}rli, N. and Gehrmann, S. and Tay, Y. and Chung, H. W. and Chowdhery, A. and Le, Q. V. and Chi, E. H. and Zhou, D. and Wei, J.},
-  title        = {Challenging {BIG-Bench} Tasks and Whether Chain-of-Thought Can Solve Them},
-  booktitle    = {Findings of the Association for Computational Linguistics: ACL 2023},
-  year         = {2023}
+  author    = {Suzgun, Mirac and Scales, Nathan and Sch{\"a}rli, Nathanael and Gehrmann, Sebastian and Tay, Yi and Chung, Hyung Won and Chowdhery, Aakanksha and Le, Quoc V. and Chi, Ed H. and Zhou, Denny and Wei, Jason},
+  title     = {Challenging {BIG-Bench} Tasks and Whether Chain-of-Thought Can Solve Them},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2023},
+  year      = {2023}
+}
+
+% --- Models and quantization -----------------------------------------------------------------
+
+@misc{yang2025qwen3,
+  author        = {Yang, An and others},
+  title         = {{Qwen3} Technical Report},
+  year          = {2025},
+  howpublished  = {arXiv:2505.09388}
+}
+
+@misc{gemma2025gemma3,
+  author        = {{Gemma Team}},
+  title         = {{Gemma 3} Technical Report},
+  year          = {2025},
+  howpublished  = {arXiv:2503.19786}
+}
+
+@misc{abouelenin2025phi4mini,
+  author        = {Abouelenin, Abdelrahman and others},
+  title         = {{Phi-4-Mini} Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-{LoRAs}},
+  year          = {2025},
+  howpublished  = {arXiv:2503.01743}
+}
+
+@misc{grattafiori2024llama3,
+  author        = {Grattafiori, Aaron and Dubey, Abhimanyu and others},
+  title         = {The {Llama 3} Herd of Models},
+  year          = {2024},
+  howpublished  = {arXiv:2407.21783}
+}
+
+@inproceedings{lin2024awq,
+  author    = {Lin, Ji and Tang, Jiaming and Tang, Haotian and Yang, Shang and Chen, Wei-Ming and Wang, Wei-Chen and Xiao, Guangxuan and Dang, Xingyu and Gan, Chuang and Han, Song},
+  title     = {{AWQ}: Activation-aware Weight Quantization for On-Device {LLM} Compression and Acceleration},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year      = {2024}
+}
+
+% --- Statistics ------------------------------------------------------------------------------
+
+@article{mcnemar1947note,
+  author  = {McNemar, Quinn},
+  title   = {Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages},
+  journal = {Psychometrika},
+  volume  = {12},
+  number  = {2},
+  pages   = {153--157},
+  year    = {1947}
+}
+
+@article{holm1979simple,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+@article{schuirmann1987comparison,
+  author  = {Schuirmann, Donald J.},
+  title   = {A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  year    = {1987}
+}
+
+@article{fleiss1971measuring,
+  author  = {Fleiss, Joseph L.},
+  title   = {Measuring Nominal Scale Agreement Among Many Raters},
+  journal = {Psychological Bulletin},
+  volume  = {76},
+  number  = {5},
+  pages   = {378--382},
+  year    = {1971}
+}
+
+@book{efron1993introduction,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall},
+  year      = {1993}
 }

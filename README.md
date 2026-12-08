@@ -111,9 +111,11 @@ python scripts/h4_sports_moderation.py                          # 6. H4: order p
 python scripts/h4_bootstrap.py                                  # 7. H4: bootstrap CIs, Holm-adjusted tests
 python scripts/robustness.py                                    # 8. robustness checks vs main (after scoring robust_*)
 python scripts/error_audit.py summarize --labels <3 sheets>     # 9. error audit: agreement, codes by stratum
+python scripts/paper_extras.py                                  # 10. extra paper tables (paired effects with CIs, H3 by task, lenient, fences)
+python reports/m3_paper/make_assets.py                          # 11. the paper's figures and LaTeX tables (committed tables only)
 ```
 
-Steps 4–9 read the scored files in `results/scored/`, which are not in git (raw outputs are on the team Drive). Their outputs are committed in `results/tables/`, `results/figures/` and `data/annotations/`.
+Steps 4–10 read the scored files in `results/scored/`, which are not in git (raw outputs are on the team Drive). Their outputs are committed in `results/tables/`, `results/figures/` and `data/annotations/`. Step 11 needs only the committed tables. The final report is [`reports/m3_paper/Brace_Yourself_M3_report.pdf`](reports/m3_paper/Brace_Yourself_M3_report.pdf).
 
 ## Implementation status
 

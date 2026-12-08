@@ -9,7 +9,16 @@ The submitted M1 proposal and team charter are in [`../docs/`](../docs/).
 
 ## M3 paper
 
-- Use the official NeurIPS LaTeX style. Download `neurips_20XX.sty` from the NeurIPS site, or start from the Overleaf template, and commit it next to `main.tex`.
-- [`m3_paper/references.bib`](m3_paper/references.bib) is seeded with the 16 references from the M1 proposal. The literature review must cite Kumar et al. 2026 ("Structure Tax") and state our gap: they used prompting only, with no constrained decoding and no varied field names.
-- Figures come from `results/figures/` and tables from `results/tables/`. Never type a number into the paper by hand when it can be generated.
-- LaTeX build files are gitignored.
+The report is [`m3_paper/Brace_Yourself_M3_report.pdf`](m3_paper/Brace_Yourself_M3_report.pdf): NeurIPS 2024 style (`neurips_2024.sty`, preprint option, course footer), 12 pages including references and appendix.
+
+Build, from the repo root:
+
+```bash
+python scripts/paper_extras.py          # extra tables from the scored files (needs results/scored/)
+python reports/m3_paper/make_assets.py  # figures/*.pdf and tables/*.tex, from results/tables/ only
+cd reports/m3_paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+- Every table and figure in the paper is generated from the committed `results/tables/` CSVs by `make_assets.py`; numbers in the prose were checked against the same files.
+- `references.bib` keeps the 16 M1-proposal references, with author lists completed, plus the tools, models and statistics cited.
+- LaTeX build files and `main.pdf` are gitignored; copy `main.pdf` to `Brace_Yourself_M3_report.pdf` after a rebuild.
