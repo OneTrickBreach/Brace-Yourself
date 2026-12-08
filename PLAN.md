@@ -127,15 +127,15 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
   - Strict parsing will make Gemma's and Phi's prompted Last Letter JSON almost all `format_fail` (fenced).
   - A→R truncation on GSM8K is large (Llama `enforced_ar` 60%, Gemma `free_ar` 63%).
 - [x] **Top-up done Dec 2** (gate passed): the 819 GSM8K top-up items for all 4 models, 32 jobs. Every job is complete with each item once. Every finished enforced, answer-only and two-pass output is schema-valid with keys in order. GSM8K now has all 1,319 test items. Robustness checks come next.
-- [x] **Robustness reruns: laptop part done Dec 3. Llama at 16-bit still to run on Colab.** Each runs on the same 300 GSM8K items: the neutral-key GSM8K items, as PLAN's defaults say. Each runs the 6 core conditions only. Answer-only and two-pass are left out, since they barely truncate and don't enter H1 or H2.
+- [x] **Robustness reruns: all done.** The laptop part on Dec 3, Llama at 16-bit on Colab on Dec 7. Each runs on the same 300 GSM8K items: the neutral-key GSM8K items, as PLAN's defaults say. Each runs the 6 core conditions only. Answer-only and two-pass are left out, since they barely truncate and don't enter H1 or H2.
 
   | Experiment | What changes vs `main` | Generations | Where | Status |
   |---|---|---|---|---|
   | `robust_long` | `max_tokens` 2,048 (was 1,024) | 7,200 | laptop GPU | done Dec 3 |
   | `robust_seed1`–`3` | temperature 0.7, seeds 1, 2 and 3 | 3 × 7,200 | laptop GPU | done Dec 3 |
-  | `robust_llama_fp16` | Llama at bf16 (`llama31-8b-fp16`, pinned base model) | 1,800 | Colab, L4 or A100: 16 GB of weights don't fit 12 GB, and a T4 has no bf16 | to do, by Dec 8 |
+  | `robust_llama_fp16` | Llama at bf16 (`llama31-8b-fp16`, pinned base model) | 1,800 | Colab, L4 or A100: 16 GB of weights don't fit 12 GB, and a T4 has no bf16 | done Dec 7 (Colab L4, about 30 min, 2 compute units) |
 
-  Results: scored with the frozen scorer, then `python scripts/robustness.py` compares each check with `main` on the same 300 items (`results/tables/robustness/accuracy.csv`, `effects.csv`). All 28,800 laptop generations are complete: 96 jobs, each with all 300 items.
+  Results: scored with the frozen scorer, then `python scripts/robustness.py` compares each check with `main` on the same 300 items (`results/tables/robustness/accuracy.csv`, `effects.csv`). All 28,800 laptop generations and the 1,800 on Colab are complete: 102 jobs, each with all 300 items.
   1. **Answer-first stays at the floor.** Enforced A→R accuracy is within 3.3 points of `main` in every check, and never more than 1.3 points above the answer-only floor on these items (Qwen 27.0%, Gemma 12.3%, Phi 22.7%, Llama 11.7%).
      - The order penalty (`enforced_ar` − `enforced_ra`) moves by at most 2.6 points for Qwen, Gemma and Phi (−67 to −77 points).
      - Llama's is −52.7 at 2,048 tokens, as in `main`, and −43 to −47 when sampled, because its R→A drops under sampling.
@@ -147,6 +147,10 @@ The two halves meet at `brace.prompts.render_messages(item, condition, templates
   4. **Without the grammar, sampling breaks Phi's JSON.** Phi's prompted R→A drops from 90.3% (greedy) to 62–68% at T = 0.7, with 21–29% format failures. Most are ```` ```json ```` fences, as with Gemma (45 of 63 in seed 1); lenient scoring recovers 83–86%.
      - Llama's prompted R→A also drops, from 51.3% to 36–42%.
      - Enforced JSON has no format failures in any check.
+  5. **Quantization explains about a third of Llama's JSON cost, not all of it.** At bf16, Llama scores 88.7% in free-text R→A and 72.0% in enforced R→A. That is a JSON cost of −16.7 points (95% CI −22.0 to −11.3; McNemar 63 vs 13 discordant items, p < 10⁻⁸), against −25.3 for the 4-bit build on the same items. The paired difference is 8.7 points (95% CI 0.7 to 16.7; item bootstrap, 10,000 resamples, seed 6180).
+     - Answer-first stays near the floor: enforced A→R is 10.0% (4-bit: 7.0%), and the order penalty is −62.0.
+     - Prompted R→A rises from 51.3% to 74.3%, and its 28 format failures drop to 0.
+     - Same vLLM 0.34.0, xgrammar 0.2.8, prompts, decoding and commit (`c1de44f`). The GPU differs (L4 vs the RTX 5070 Ti), and greedy vLLM varies by about ±1% between runs, so the 8.7 points have that noise on top.
 
 Raw generations go to the team Drive, not git. Only the `*.meta.json` files are committed.
 
@@ -183,7 +187,7 @@ The lanes connect only through these files. Build against the format with fake d
 | Dec 2 | Top-up done (all 4 models) |
 | Dec 3 | Robustness checks done on the laptop (2,048 tokens, 3 sampled seeds) |
 | Dec 4 | Internal M2 deadline (charter: 48 h early): poster + video drafts |
-| Dec 4–8 | Llama at 16-bit on Colab |
+| Dec 7 | Llama at 16-bit on Colab (done) |
 | **Dec 6** | **M2 due, 8pm ET:** poster + video on Canvas and the showcase form |
 | Dec 7–11 | Presentation week: async Q&A in the showcase gallery (our questions due Dec 11, 6pm) |
 | Dec 8–10 | Error audit, final stats and figures |
@@ -192,7 +196,7 @@ The lanes connect only through these files. Build against the format with fake d
 
 ## If we fall behind
 
-Drop these in this order. 1–3 are done as of Dec 3, so only 4 and 5 are left to drop.
+Drop these in this order. 1–4 are done (4 on Dec 7), so only 5 is left to drop.
 1. GSM8K top-up
 2. Sampled-seed robustness check
 3. 2,048-token rerun (use the "finished in every condition" subset instead)
