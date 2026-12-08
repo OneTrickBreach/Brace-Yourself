@@ -1,0 +1,21 @@
+BinomialBayesMixedGLM, variational Bayes
+
+                                                          Binomial Mixed GLM Results
+===============================================================================================================================================
+                                                                                                 Type Post. Mean Post. SD   SD  SD (LB) SD (UB)
+-----------------------------------------------------------------------------------------------------------------------------------------------
+Intercept                                                                                           M    -1.0991   0.0316                      
+C(constraint, Treatment(reference='free'))[T.prompted]                                              M    -2.1398   0.0673                      
+C(constraint, Treatment(reference='free'))[T.enforced]                                              M    -1.4149   0.0614                      
+C(order, Treatment(reference='ra'))[T.ar]                                                           M    -2.5167   0.0712                      
+C(model)[T.llama31-8b]                                                                              M     1.5333   0.0558                      
+C(model)[T.phi4-mini]                                                                               M    -0.1758   0.0798                      
+C(model)[T.qwen3-4b]                                                                                M     3.4328   0.0532                      
+C(constraint, Treatment(reference='free'))[T.prompted]:C(order, Treatment(reference='ra'))[T.ar]    M    -4.6771   0.8420                      
+C(constraint, Treatment(reference='free'))[T.enforced]:C(order, Treatment(reference='ra'))[T.ar]    M    -5.2527   0.8024                      
+item                                                                                                V    -0.0704   0.0316 0.932   0.875   0.993
+===============================================================================================================================================
+Parameter types are mean structure (M) and variance structure (V)
+Variance parameters are modeled as log standard deviations
+
+Optimization successful: True
