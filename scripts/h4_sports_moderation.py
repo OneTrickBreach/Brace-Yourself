@@ -40,6 +40,7 @@ def main():
     # Generate H4 figure
     chart = pivot["order_penalty_pp"].unstack("task")
     chart = chart[TASKS]
+    chart.columns = ["GSM8K", "Last Letter", "Sports Understanding"]  # legend labels
 
     ax = chart.plot(kind="bar", figsize=(11, 6), width=0.75)
 
@@ -50,7 +51,6 @@ def main():
     ax.axhline(0, linewidth=0.8, color="black")
 
     ax.legend(
-        ["GSM8K", "Last Letter", "Sports Understanding"],
         title="Task",
         loc="upper center",
         bbox_to_anchor=(0.5, -0.13),
