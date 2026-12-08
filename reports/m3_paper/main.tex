@@ -1,0 +1,325 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2024}
+\makeatletter
+\renewcommand{\@noticestring}{CS6180 Generative AI, Fall 2026, Northeastern University. Final project report (M3).}
+\makeatother
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage{multirow}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.1,0.3,0.6}}
+\setlist{nosep, leftmargin=*}
+\newcommand{\RA}{R$\to$A}
+\newcommand{\AR}{A$\to$R}
+\raggedbottom
+\renewcommand{\bibfont}{\fontsize{8}{9.5}\selectfont}
+\newcommand{\eightpt}{\fontsize{8}{9.5}\selectfont}
+\setlength{\bibsep}{1.5pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+
+\title{Brace Yourself: Is the JSON ``Tax'' on LLM Reasoning\\ Paid by the Format, or by the Field Order?}
+
+\author{%
+  Ishan Biswas \qquad Pranav Gupta \qquad Vivek Gopalakrishnan Iyer \\
+  Khoury College of Computer Sciences, Northeastern University \\
+  CS6180 Generative AI, Fall 2026 (Team 15)
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+LLMs are routinely asked to return JSON, and the literature disagrees on whether that costs accuracy. We separate three things JSON output bundles together: the output constraint (free text, JSON requested in the prompt, or JSON enforced by grammar-constrained decoding), the order in which reasoning and answer are generated, and the meaning of the field names. In a controlled 3$\times$2 design with answer-only, two-pass and neutral-key controls, we ran four open-weight models (Qwen3-4B, Gemma-3-4B, Phi-4-mini, 4-bit Llama-3.1-8B) on GSM8K, Last Letter and Sports Understanding: 78{,}412 generations plus 30{,}600 in robustness reruns. Field order dominates. With the answer first, enforced-JSON accuracy falls to the no-reasoning floor (8.6--26.7\% on GSM8K vs.\ 54.2--92.2\% with reasoning first), and in 24 of 51 audited failures the reasoning written afterwards reaches the correct answer the model had already contradicted. With reasoning first, JSON's cost depends on model and task: within 2.4 points of free text on GSM8K for three models, but 9--58 points on Last Letter for three and 31 points pooled for Llama, so the pre-registered $\pm$2-point equivalence holds for one model of four. Prompted JSON without a grammar loses as much, so the cost comes from asking for JSON, not from constrained decoding; with prompted JSON scored leniently, the grammar's own effect is within 2 points in 23 of 24 cells, and it removes the Markdown-fence failures that break prompted JSON for two models. A hand-coded error audit (Fleiss' $\kappa=0.87$) finds the losses are reasoning errors in valid JSON. Neutral keys move the pooled order effect by only 2--6 points.
+\end{abstract}
+
+% ============================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Structured output is how language models plug into software. Tool calls, agents and extraction pipelines ask the model for JSON, and inference engines can now guarantee it: grammar-constrained decoding masks every token that would break a JSON schema \citep{willard2023efficient,dong2025xgrammar}. Whether that guarantee costs task accuracy is unsettled. \citet{tam2024letme} reported large losses under format restrictions; a rebuttal attributed much of the gap to prompt and parsing differences \citep{kurt2024saywhat}, and later evaluations reported smaller, absent or model-dependent penalties \citep{castillo2024structured,geng2025jsonschemabench,nguyen2026thinking}; and 2026 studies again found substantial losses on open-weight models \citep{lee2026format} or argued that well-designed formats match free text \citep{kumar2026structure}. The stakes are practical. If the constraint itself harms answers, developers need a costlier ``reason, then format'' pipeline \citep{banerjee2025crane,nguyen2026thinking}. If the harm comes from a schema choice, a one-line change may be enough.
+
+One schema choice is easy to overlook: the order of the fields. A language model generates left to right and cannot revise a token once it is written. A schema such as \texttt{\{"answer", "reasoning"\}} makes the model commit to an answer before any visible reasoning, so the reasoning can only justify it after the fact; \texttt{\{"reasoning", "answer"\}} lets the reasoning come first (Figure~\ref{fig:example}). Field names add a second cue: a key called \texttt{reasoning} may itself prompt step-by-step work. Format comparisons rarely separate the format from the field order and the field names, and some providers do not even preserve key order \citep{castillo2024gemini}.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\textbf{Answer first (\AR)} \hfill \textcolor{red!70!black}{\textbf{wrong}}\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=3pt]
+{"answer": 44, "reasoning": "The cost of
+6 erasers is 6 * $2 = $12. The cost of 8
+pencils is 8 * $3 = $24. The total cost is
+$12 + $24 = $36."}
+\end{Verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\textbf{Reasoning first (\RA)} \hfill \textcolor{green!45!black}{\textbf{correct}}\vspace{2pt}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=3pt]
+{"reasoning":"The cost of 6 erasers is
+6 * $2 = $12. The cost of 8 pencils is
+8 * $3 = $24. The total cost is $12 + $24
+= $36.", "answer":"36"}
+\end{Verbatim}
+\end{minipage}
+\caption{Gemma-3-4B on GSM8K item 387 (``An eraser costs \$2 and a pencil costs \$3. How much do 6 erasers and 8 pencils cost?'', gold 36) under grammar-enforced JSON. The only difference is the schema's field order. With the answer first, the model commits to 44, then writes reasoning that reaches 36. Verbatim outputs; line breaks added.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Research question.} When an LLM must return JSON, how much of any change in task accuracy is due to (i) the output constraint, (ii) the generated order of reasoning and answer, and (iii) the semantic cues carried by field names? We pre-registered four hypotheses in our proposal: \textbf{H1}, reasoning-first beats answer-first when the order is actually enforced, with answer-first near the answer-only floor; \textbf{H2}, with reasoning first, enforced JSON is equivalent to free text within $\pm$2 points for most models, with a larger gap for at least one model family; \textbf{H3}, neutral keys (\texttt{field\_a}, \texttt{field\_b}) weaken the order effect; and \textbf{H4}, order effects are smaller on a low-reasoning classification control.
+
+\paragraph{What we did and found.} We crossed three constraints with two field orders on four open-weight models and three tasks, holding the question, wording, token budget and decoding fixed and verifying the emitted key order. One extractor, validated against hand labels and frozen before we saw results, scored every output, and we hand-coded 160 failures. Findings:
+\begin{itemize}
+  \item \textbf{Field order dominates (H1 supported).} Answer-first enforced JSON scores at or below the answer-only floor on GSM8K and 0\% on Last Letter for every model; the model often works out the right answer after committing to a wrong one.
+  \item \textbf{The JSON cost depends on model and task, and the grammar adds little to it (H2 mostly not supported).} With reasoning first, enforced JSON is within 2.4 points of free text on GSM8K for three of four models but costs up to 58 points on Last Letter; the pooled equivalence test passes for one model. Prompted JSON without a grammar loses the same, and the losses are reasoning errors in valid JSON.
+  \item \textbf{Field names matter little (H3 weak at most)}: 2--6 points against order effects of 40--63.
+  \item \textbf{The order effect shrinks on the low-reasoning task (H4 supported against GSM8K; against Last Letter for two of four models)}, because reasoning adds little there.
+\end{itemize}
+
+% ============================================================================================
+\section{Literature Review}
+\label{sec:related}
+
+\paragraph{Format restrictions and the ``format tax''.} \citet{tam2024letme} compared free-form answers with JSON, XML and YAML restrictions and found that stricter formats, especially JSON mode, lowered reasoning accuracy. \citet{kurt2024saywhat} argued that the comparison mixed prompt changes with format changes and used a weak answer parser, and showed that structured generation can match or beat free text once prompts are aligned. \citet{castillo2024structured} found mixed, model-dependent results, and \citet{castillo2024gemini} found that one provider's structured-output mode sorted keys alphabetically, which silently reverses a reasoning-first schema. \citet{geng2025jsonschemabench} benchmarked constrained-decoding engines on efficiency, schema coverage and output quality. Two 2026 studies reach opposite emphases. \citet{lee2026format} find a substantial tax on open-weight models but little on recent closed models, and locate most of it in the format-requesting prompt rather than the decoder; separating reasoning from formatting recovers most of the loss. \citet{kumar2026structure} argue that well-designed structured formats can match or exceed free-form output and name field order among the design choices that matter. Their study relies on prompting, without constrained decoding, and does not vary field names. We therefore do not claim the order effect as new. We test whether it survives when the order is enforced by the decoder, whether it is carried by position or by names, and whether it holds across model families and task types.
+
+\paragraph{Constrained decoding.} Grammar-constrained decoding compiles a schema into an automaton and masks invalid next tokens at each step \citep{willard2023efficient}. XGrammar \citep{dong2025xgrammar}, which we use through vLLM \citep{kwon2023efficient}, does this efficiently for context-free grammars. Masking changes the distribution the model samples from: \citet{park2024grammar} show that it does not sample from the model's distribution conditioned on grammaticality, and propose a correction. CRANE \citep{banerjee2025crane} argues that very restrictive grammars limit what a model can compute and alternates unconstrained reasoning with constrained output, and \citet{nguyen2026thinking} let the model reason freely before switching the constraint on. These designs assume that constraining the reasoning is what hurts; our design separates the decoder's effect from the effect of asking for JSON and from field order.
+
+\paragraph{Reasoning order and faithfulness.} Chain-of-thought prompting improves multi-step reasoning when the steps precede the answer \citep{wei2022chain,kojima2022large}. Whether stated reasoning drives the answer is a separate question: \citet{lanham2023measuring} probe faithfulness by truncating or corrupting chains of thought, and \citet{turpin2023language} show that explanations can rationalise answers driven by other cues. An answer-first schema is a natural test of post-hoc reasoning, since the answer is fixed before any reasoning exists; we treat it as a claim about generated text order, not internal computation.
+
+\paragraph{Tasks.} GSM8K \citep{cobbe2021training} tests multi-step arithmetic. Last Letter Concatenation \citep{wei2022chain} is a symbolic task where chain-of-thought helps sharply. Sports Understanding comes from BIG-bench \citep{srivastava2023beyond}; we use the BIG-Bench Hard sample \citep{suzgun2023challenging}, a plausibility judgement that needs little multi-step reasoning, as our low-reasoning control.
+
+% ============================================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Design}
+Table~\ref{tab:design} lists the conditions. The core is a 3$\times$2 grid of output constraint by order, reasoning first (\RA) or answer first (\AR). \emph{Enforced JSON} sends exactly the \emph{prompted JSON} prompt and adds the schema constraint (XGrammar). \emph{Two-pass} asks for free-text reasoning, then for an answer-only JSON object built from it without recomputing, the ``reason, then format'' reference \citep{banerjee2025crane,lee2026format}. With \emph{neutral keys} (500-item subset), \texttt{field\_a} always comes first and only the instruction says which field holds the reasoning, so a field's name no longer reveals its role.
+
+\begin{table}[t]
+\caption{Conditions. Only the format instruction (and, for enforced JSON, the decoding constraint) changes between conditions; the question, task instruction, model, token budget and decoding settings are fixed.}
+\label{tab:design}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Condition & Orders & Output & Role \\
+\midrule
+Free text & \RA, \AR & plain text, \texttt{Reasoning:}/\texttt{Answer:} headings & baseline \\
+Prompted JSON & \RA, \AR & JSON asked for in the prompt only & format, no grammar \\
+Enforced JSON & \RA, \AR & JSON, grammar-constrained decoding & format + grammar \\
+Answer-only & --- & enforced JSON, one field (\texttt{answer}) & floor (H1) \\
+Two-pass & --- & free text, then answer-only JSON & reason, then format \\
+Neutral keys & \RA, \AR & enforced JSON, keys \texttt{field\_a}/\texttt{field\_b} & names vs.\ position (H3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tasks, models and decoding}
+\textbf{Tasks.} GSM8K: all 1,319 test problems (Hugging Face \texttt{openai/gsm8k}, revision \texttt{740312a}); numeric answers, which the JSON schema accepts as a string or a number. Last Letter: 500 items adapted from the task of \citet{wei2022chain}, each 4--6 common words drawn from an 80-word bank with seed 6180; string answers. Sports Understanding: the 250 BIG-Bench Hard items (commit \texttt{9ee07bd}), 248 after removing two exact duplicates; yes/no answers. The neutral-key subset is 300 GSM8K and 200 Last Letter items, drawn with seed 6180.
+
+\textbf{Models.} Qwen3-4B-Instruct-2507 \citep{yang2025qwen3}, Gemma-3-4B-it \citep{gemma2025gemma3} and Phi-4-mini-instruct \citep{abouelenin2025phi4mini} run in bf16. Llama-3.1-8B-Instruct \citep{grattafiori2024llama3} runs as a 4-bit AWQ build \citep{lin2024awq} (\texttt{hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4}) to fit a 12\,GB GPU; a bf16 rerun checks that confound (\S\ref{sec:robust}). None has a separate hidden thinking channel, so all visible reasoning sits inside the constrained output. Exact revisions are pinned in the repository configs.
+
+\textbf{Inference.} vLLM 0.34.0 \citep{kwon2023efficient} with the XGrammar 0.2.8 structured-output backend, greedy decoding (temperature 0), at most 1,024 new tokens, seed 6180, on an RTX 5070 Ti laptop GPU (12\,GB) under WSL2. The JSON grammar allows formatting whitespace but caps each whitespace run at 8 characters, the same for every model. Without a cap, a grammar that fights the model can emit endless whitespace; with it, the cap bound on only 5 of the main outputs.
+
+\textbf{Prompts.} Each prompt is a fixed system message, a one-sentence task instruction, the question and a format block (Appendix~\ref{app:prompts}). The \RA{} and \AR{} blocks are word-for-word mirrors, and every JSON block asks for string values. Wording was drafted on GSM8K training items and made-up examples, never tuned on test items, and frozen before the main runs. We used no few-shot examples.
+
+\textbf{Order control.} JSON Schema fixes keys and types but not generation order. We declare the properties in the intended order, log the emitted key order of every output, and check it. Every finished enforced, answer-only and two-pass output in the main runs is schema-valid with keys in schema order (zero violations); truncated outputs stop mid-object.
+
+\subsection{Scoring}
+One extractor scores every condition. Each output falls into exactly one bucket, checked in the order \emph{truncated} (hit the token cap) $\to$ \emph{format failure} (invalid JSON, schema violation, or no \texttt{Answer:} heading in free text) $\to$ \emph{wrong} $\to$ \emph{correct}; this separates format failures from reasoning failures, as our instructor asked in feedback on the proposal. Parsing is strict: a Markdown code fence or prose around the JSON is a format failure; a lenient re-score that strips fences and recovers answers from broken JSON is a sensitivity check. Free text is scored after the last \texttt{Answer:} heading. Answers are normalised by task (numbers by value; strings and labels lower-cased and stripped of punctuation, with separated single letters joined). Before scoring the main runs, one of us hand-labelled a blind sample of 50 pilot outputs; the extractor agreed on all 49 format-valid outputs. We then froze the scorer. Later problems found with it are reported as sensitivity analyses, not fixed.
+
+\subsection{Statistical analysis}
+All comparisons are paired by item. We use exact McNemar tests \citep{mcnemar1947note} within each model and task, with Holm correction \citep{holm1979simple} across all 180 pairwise comparisons among the six core conditions. For H2 we use TOST \citep{schuirmann1987comparison} with a $\pm$2-point margin fixed before results were seen. With as few as 248--500 items per task such a test has little power, so before seeing results we pooled H2 per model across the three tasks (2,067 paired items) and computed the 90\% interval with a task-stratified paired bootstrap \citep{efron1993introduction} (10,000 resamples, seed 6180). H3 is the within-item difference-in-differences of the order effect between neutral and semantic keys on the 500 neutral-key items, with a task-stratified bootstrap 95\% CI. H4 compares each model's order penalty on GSM8K and on Last Letter with its penalty on Sports, by bootstrapping items within task, with Holm correction across the eight comparisons. Following the proposal, we also fit a mixed-effects logistic model per task (constraint $\times$ order + model, with a random intercept per item), using variational Bayes in statsmodels.
+\subsection{Error audit}
+We drew a fixed stratified sample (seed 6180) of 150 failures from four strata, spread evenly over the 12 model--task cells: \emph{JSON cost} (enforced \RA{} wrong where free \RA{} was right), \emph{order} (enforced \AR{} wrong where enforced \RA{} was right), \emph{prompted} (prompted JSON wrong, either order) and \emph{free text} (free \RA{} wrong). Each of the three authors coded 50 failures plus the same 10 shared ones, mixed in and not marked; the sheets hid the model. Each failure gets one primary code, by precedence: scorer error, escaping, parse failure, premature commitment, truncation, reasoning error, other. Each also gets \emph{reaches gold}: whether the output arrives anywhere at the gold answer as its own result. We measure agreement on the shared rows with Fleiss' $\kappa$ \citep{fleiss1971measuring}.
+
+\subsection{Robustness checks}
+\label{sec:method-robust}
+On the 300 GSM8K neutral-key items and the six core conditions we reran: a 2,048-token budget; temperature 0.7 with seeds 1, 2 and 3; and the unquantised Llama-3.1-8B-Instruct in bf16 (on a Colab L4 GPU) to separate quantization from the format effect.
+
+\subsection{Changes from the proposal}
+Following feedback on the proposal, GSM8K ran a fixed 500-item subset first and the other 819 items only once the pilot showed time; all 1,319 were run. Sports has 248 items, not 300 (the BIG-Bench Hard sample), and H2 is pooled across tasks. The whitespace cap and numeric GSM8K answers were fixed after benchmarks on non-test items, where a string-only answer pushed models into junk such as \texttt{\{"answer": "fmt"\}}. We did not analyse latency; instead of accuracy on items that finished in every condition (which would select easy items, since truncation is an order effect) we report the 2,048-token rerun; and reasoning--answer agreement comes from the hand audit, not automatic extraction.
+
+% ============================================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+Table~\ref{tab:accuracy} gives accuracy for every model, task and condition. Figures~\ref{fig:order}--\ref{fig:outcomes} show the three main contrasts.
+
+\begin{table}[t]
+\caption{Accuracy (\%) under strict scoring. Bold: best of the six core conditions. $\dagger$: at least half the outputs are format failures, almost all Markdown-fenced JSON (Appendix Table~\ref{tab:sensitivity} gives lenient scores). $\ast$: the model wrote a second \texttt{Answer:} after its reasoning in over 30\% of outputs, so the score mostly reflects a revised answer (\S\ref{sec:h1}). All conditions share the 1,024-token budget.}
+\label{tab:accuracy}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\input{tables/tab_accuracy}
+\end{table}
+
+\subsection{H1: answer-first collapses to the floor}
+\label{sec:h1}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_order}
+\caption{Enforced JSON with reasoning first vs.\ answer first, against the answer-only floor. Labels give the change from reasoning first to answer first, in points. On GSM8K and Last Letter, answer-first lands on the floor; on Sports, where reasoning adds little, the gap is small.}
+\label{fig:order}
+\end{figure}
+
+Answer-first is the largest effect in the study (Figure~\ref{fig:order}). With enforced JSON on GSM8K, moving the answer field before the reasoning costs 45.6 to 74.9 points, and the answer-first score lands at or below the answer-only floor for every model: within noise of it for Qwen ($-0.3$) and Gemma ($-0.5$), and significantly below it for Llama ($-3.5$) and Phi ($-3.9$; bootstrap 95\% CIs exclude zero). On Last Letter, answer-first scores 0\% for all four models, as does answer-only for three of them. All eight reasoning-first vs.\ answer-first differences on these two tasks are significant after Holm correction ($p<10^{-11}$). Reasoning written after the answer adds nothing over no reasoning at all.
+
+The audit shows how this happens. All 51 audited order failures (enforced \AR{} wrong where \RA{} was right) are premature commitments, and in 24 of them the reasoning written after the answer reaches the gold answer, including all 17 GSM8K cases (Figure~\ref{fig:example}). Answer-first outputs also run long: 58.2\% of Llama's and 33.9\% of Gemma's enforced \AR{} GSM8K outputs hit the 1,024-token cap, against 0.5\% and 2.4\% with reasoning first. Reading them shows the model reconciling its committed answer with the different one its reasoning produces, until the budget runs out. The truncated outputs hide almost no right answers: the committed answer was correct in only 7 of 1,511 truncated enforced \AR{} GSM8K outputs, and doubling the budget to 2,048 tokens leaves \AR{} accuracy unchanged (\S\ref{sec:robust}).
+
+Free text shows the same order effect, with one twist. Free \AR{} loses 54.5 to 69.3 points on GSM8K for Gemma, Phi and Llama, but Qwen scores 74.1\%. Qwen writes a second \texttt{Answer:} after its reasoning in 48.5\% of GSM8K outputs and 87.4\% of Last Letter outputs, and our frozen rule reads the last one. Scored on its first answer, Qwen's free \AR{} drops to 28.4\% on GSM8K (floor 27.0\%) and 0.2\% on Last Letter; Gemma's drops from 32.3\% to 9.9\% (Appendix Table~\ref{tab:sensitivity}). Answer-first therefore fails in every format; free text only lets a model revise, and JSON does not. On Sports the order penalty is small (0.8 to 14.1 points) and significant only for Llama ($p_\text{Holm}=0.035$), the H4 contrast (\S\ref{sec:h4}).
+
+\subsection{H2: JSON's cost depends on model and task, and the grammar adds little}
+\label{sec:h2}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_constraint}
+\caption{Accuracy of enforced JSON minus free text, both reasoning first. Per-task points have paired bootstrap 95\% CIs; the pooled diamond is the pre-registered H2 test, with its 90\% TOST interval. Grey band: the $\pm$2-point equivalence margin.}
+\label{fig:constraint}
+\end{figure}
+
+With reasoning first, the cost of enforced JSON varies widely (Figure~\ref{fig:constraint}). The pre-registered pooled test passes for Gemma only ($+0.05$ points, 90\% CI $-1.3$ to $+1.4$). Qwen ($-2.6$, CI $-3.5$ to $-1.5$) and Phi ($-5.8$, $-7.2$ to $-4.4$) lose a few points, and Llama loses 31.2 ($-33.2$ to $-29.2$). So H2's main prediction, equivalence for most models, fails (one of four). Its secondary prediction, a larger gap for at least one model family, holds for Llama. The per-task picture is sharper. On GSM8K, enforced JSON is within 2.4 points of free text for Qwen ($-0.2$), Gemma ($-2.4$) and Phi ($+0.1$); on Sports, all four are within about 2 points (largest $-2.0$). Last Letter carries most of the cost: $-9.0$ for Qwen, $-23.0$ for Phi and $-58.2$ for Llama, while Gemma gains 7.2 points. Gemma's pooled ``equivalence'' is largely this cancellation.
+
+\textbf{The cost comes from asking for JSON, not from the grammar.} The same prompt without the grammar loses as much: on Last Letter, Llama scores 21.4\% with prompted and with enforced JSON, and Qwen 61.6\% vs.\ 60.6\%. Scoring prompted JSON leniently, so that Markdown fences do not count against it, the grammar's own effect on accuracy is within 2 points in 23 of the 24 model--task--order cells; the exception is Phi on Last Letter, where prompted JSON scores 18.0\% and enforced 9.2\%. When a model already writes valid JSON, the mask has nothing to remove: under greedy decoding, 86--97\% of Llama's prompted and enforced outputs are byte-identical. The audit locates the loss in the reasoning. Of 51 audited JSON-cost failures, 48 are reasoning errors (wrong arithmetic, wrong letters, wrong sports facts) in valid JSON with keys in order; the other 3 are Last Letter answers that do not match the letters their reasoning extracted. None is a parse, escaping or truncation failure, and the reasoning reaches the gold answer in only 1 of 51. So asking for JSON changes what some models reason, not just how they format it, as \citet{lee2026format} also argue; the distortion of token masking \citep{park2024grammar} cannot be the main cause, since prompted JSON shows the same loss. Enforced-JSON outputs are also shorter than free-text ones in all 12 model--task cells, including cells with no loss (Phi on GSM8K: 117 vs.\ 167 tokens), so shorter reasoning alone does not explain the cost, though the largest losses come with the largest cuts (Llama on Last Letter: 74 vs.\ 130; Phi: 65 vs.\ 141).
+
+Quantization explains part of Llama's cost. On the 300 robustness items, Llama's JSON cost is $-25.3$ points at 4-bit and $-16.7$ (95\% CI $-22.0$ to $-11.3$; McNemar 63 vs.\ 13 discordant items, $p<10^{-8}$) in bf16. Quantization thus accounts for 8.7 points (CI 0.7 to 16.7), about a third, and a large cost remains at 16-bit.
+
+\textbf{Format failures and two-pass.} Without the grammar, format failures dominate for two models. Gemma wraps all 4,134 of its prompted-JSON outputs in a Markdown \texttt{\`{}\`{}\`{}json} fence, so it scores 0\% under strict parsing on every task; lenient scoring recovers 85.7\% on GSM8K \RA{} (Table~\ref{tab:sensitivity}). Phi fences 999 of its 1,000 prompted Last Letter outputs. The grammar removes this failure mode entirely: no enforced output is a format failure. Two-pass recovers most of the Last Letter cost for Llama (76.8\% vs.\ 21.4\% enforced \RA; free text 79.6\%) and Phi (30.0\% vs.\ 9.2\%; free 32.2\%), but not for Qwen (61.4\% vs.\ 60.6\%; free 69.6\%), and less than half of Llama's GSM8K cost (66.0\% vs.\ 54.2\%; free 81.3\%). It adds its own failure point: on Sports, Gemma's second pass copied a sentence of reasoning into the \texttt{answer} field in 106 of 248 outputs, cutting accuracy to 39.9\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_outcomes}
+\caption{Where GSM8K outputs go under strict scoring (Prm.\ = prompted JSON, Enf.\ = enforced JSON). The grammar turns Gemma's fenced format failures into answers, and answer-first conditions fill up with wrong answers and token-cap truncations.}
+\label{fig:outcomes}
+\end{figure}
+
+\subsection{H3: field names matter little}
+\label{sec:h3}
+
+\begin{table}[t]
+\caption{H3, enforced JSON on the neutral-key items: accuracy (\%) with semantic keys (\texttt{reasoning}, \texttt{answer}) and neutral keys (\texttt{field\_a}, \texttt{field\_b}). Interaction = neutral-key order effect minus semantic-key order effect, in points; positive means neutral keys shrink the penalty. Bootstrap 95\% CIs; ``Both'' is the pre-registered pooled test.}
+\label{tab:h3}
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\input{tables/tab_h3}
+\end{table}
+
+Replacing \texttt{reasoning} and \texttt{answer} with neutral keys barely changes the order effect (Table~\ref{tab:h3}). Pooled over the 500 items, the interaction is $+2.2$ to $+5.8$ points, against order effects of 39.8 to 63.2 points on the same items. The interval excludes zero for Gemma, Llama and Phi, so names matter somewhat, but position carries almost all of the effect. On GSM8K alone, every per-model interval includes zero ($-2.7$ to $+5.0$). On Last Letter, answer-first stays at 0\% under both key sets, so the whole interaction comes from neutral keys \emph{lowering} reasoning-first accuracy (Gemma 27.0\% to 11.0\%). The word ``reasoning'' seems to help the model reason when it comes first, but it does not rescue the answer-first order. One caveat limits H3: the neutral prompts still say what each field contains (``\texttt{field\_a} contains your reasoning''), so a role cue remains in the instruction.
+
+\subsection{H4: smaller order effects on the low-reasoning task}
+\label{sec:h4}
+
+\begin{table}[t]
+\caption{H4: the enforced-JSON order penalty (\RA{} $-$ \AR, points) on Sports, and how much larger it is on each reasoning task (item bootstrap 95\% CI, Holm-adjusted over the 8 comparisons; per-task penalties are the labels in Figure~\ref{fig:order}). Sports headroom = enforced \RA{} minus answer-only on Sports: how much visible reasoning can add there at all.}
+\label{tab:h4}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\input{tables/tab_h4}
+\end{table}
+
+The order penalty is far smaller on Sports than on GSM8K for all four models (Table~\ref{tab:h4}; differences of 31.5 to 74.1 points, all $p_\text{Holm}<0.001$), so H4 is supported against arithmetic. Against Last Letter the difference is significant for Qwen and Gemma but not for Llama ($+7.3$, CI $-1.0$ to $+15.5$) or Phi ($-0.1$). That comparison is floor-limited: answer-first is 0\% on Last Letter, so its penalty equals the reasoning-first accuracy, which the JSON cost has already cut to 9.2\% (Phi) and 21.4\% (Llama). The mechanism is visible in the last column. On Sports, reasoning-first beats the answer-only floor by at most 11.3 points (Gemma: $-0.4$), so there is little for answer-first to lose. No model approaches the 95\% ceiling we set for Sports (best free-text score 75.0\%), so the test is not ceiling-limited. The mixed-effects models agree (Appendix Table~\ref{tab:mixed}): within enforced JSON, answer-first changes the log-odds of a correct answer by $-4.69$ on GSM8K and $-7.77$ on Last Letter, where the near-zero cells nearly separate, but only $-0.49$ on Sports.
+
+\subsection{Error audit}
+\label{sec:audit}
+
+\begin{table}[t]
+\caption{Error audit: primary codes for 160 hand-coded failures (150 single-coded + 10 coded by all three authors, majority code). Reason.\ = reasoning error, Prem.\ = premature commitment, Esc.\ = escaping. Gold: the output arrives anywhere at the gold answer as its own result. No failure was coded as truncation, the precedence rule placing token-cap outputs under premature commitment.}
+\label{tab:audit}
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{tables/tab_audit}
+\end{table}
+
+Agreement on the 10 shared rows is high: Fleiss' $\kappa=0.87$ for the primary code (pairs agreed on 9, 9 and 10 of 10), and \emph{reaches gold} was unanimous; ten rows show the codes are usable, not a precise reliability. The one split was a Last Letter output with the right letters in its reasoning but not in its answer (\emph{other} vs.\ \emph{reasoning error}). Beyond the patterns above (Table~\ref{tab:audit}): all 11 parse failures are Markdown fences, some around a correct answer; the 14 premature commitments among prompted failures are all answer-first, the same mechanism as with enforced JSON; and the frozen scorer was wrong once in 160 rows, on a free-text answer written as ``$\approx$33\%'' (gold 33).
+
+\subsection{Robustness}
+\label{sec:robust}
+
+\begin{table}[t]
+\caption{Robustness on the same 300 GSM8K items: the enforced-JSON order effect and the reasoning-first JSON cost (points) under each check.}
+\label{tab:robust}
+\centering\small\setlength{\tabcolsep}{5pt}
+\input{tables/tab_robust}
+\end{table}
+
+The main effects survive every check (Table~\ref{tab:robust}). At 2,048 tokens, every cell except free-text \AR{} moves by at most 1.0 point, so the 1,024-token budget does not drive the results. Answer-first stays truncated (Llama 58\%), because those outputs loop rather than run out of room. Under sampling at $T=0.7$ the order penalty stays within 2.7 points of the greedy value for Qwen, Gemma and Phi. Llama's shrinks to 43--47 points because its reasoning-first accuracy drops, and its JSON cost grows to $-30.0$ to $-32.7$. Sampling also breaks Phi's prompted JSON (\RA{} accuracy 90.3\% greedy vs.\ 62--68\%, with 21--29\% format failures, mostly fences) while enforced JSON produces no format failures in any check. Greedy vLLM decoding is not bit-reproducible across runs; in our benchmarks, free-text \RA{} varied by about $\pm$1 point between reruns, so differences of a point or two are noise.
+
+\subsection{Discussion}
+\label{sec:discussion}
+
+\textbf{What the JSON tax is made of.} In our setting the largest ``format tax'' is a field-order tax: an answer-first schema forces a commitment that the later reasoning cannot change, even when that reasoning computes the right value, a direct form of the post-hoc reasoning concern of \citet{lanham2023measuring} and \citet{turpin2023language}. Reported format effects that mix field orders, or that run on providers that reorder keys \citep{castillo2024gemini}, may partly measure this. With reasoning first, the cost of JSON is real but uneven, it shows up as wrong reasoning rather than broken JSON, and it comes with the request for JSON, not with constrained decoding: as \citet{lee2026format} put it, the tax is paid at the prompt. The grammar's practical role is the opposite of a tax. It removes the fences and broken objects that make prompted JSON unusable for two of our models, at almost no cost in accuracy.
+
+\textbf{Practical guidance.} (1) Put the reasoning field first; never put the answer first if the answer depends on the reasoning. (2) If you need JSON, enforce it with a grammar: it removes format failures and costs almost nothing beyond asking for JSON (one exception in 24 cells). (3) Measure the cost of JSON per task, not per model: Last Letter lost up to 58 points where GSM8K lost almost nothing. (4) Where single-pass JSON hurts, a two-pass pipeline can recover much of the loss (Llama and Phi on Last Letter) but not always (Qwen on Last Letter, Llama on GSM8K), and its second pass must be validated, since it can copy prose into the answer field.
+
+\textbf{Unexpected observations.} Gemma's enforced \RA{} beats its free text on Last Letter by 7.2 points, the largest gain from JSON, although the McNemar test does not survive Holm correction ($p_\text{Holm}=0.08$). Qwen's habit of revising its free-text answer made free \AR{} look far better than it is; we found this only after freezing the scorer. And whitespace is not neutral: in benchmarks on training items, compact JSON made Llama answer ``374'' to almost every \AR{} question.
+
+\textbf{Limitations.} Our models are small (3.8--8B) open-weight instruction models; closed models, larger models and models with a hidden thinking channel may behave differently \citep{lee2026format}. We used one engine (vLLM with XGrammar), one whitespace setting and flat two-field schemas. Llama ran quantized; the bf16 rerun covers 300 items and runs on a different GPU, so its 8.7-point quantization share carries run-to-run noise. The neutral-key prompts still name each field's role, so H3 tests the key names, not the absence of any role cue. Free-text \AR{} is scored on the last answer under our frozen rule. Strict parsing is a choice: lenient scoring changes the prompted-JSON picture (Appendix~\ref{app:extra}). Last Letter items are synthetic. The audit codes 160 failures with 10 shared rows, so per-stratum percentages and $\kappa$ are imprecise. Finally, we measure generated text order, not internal computation.
+
+\textbf{With more time} we would pre-register first-answer scoring for free \AR, write neutral-key prompts that do not name roles, add larger and closed models and a thinking model, enlarge the shared audit sample, and analyse reasoning content (length, step count and agreement with the committed answer) automatically across all outputs.
+
+% ============================================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+When a model must return JSON, the order of the fields matters far more than the format. Answer-first schemas collapse accuracy to the no-reasoning floor on arithmetic and symbolic tasks for all four models: the model commits before it reasons, and its later reasoning often reaches the answer it has already contradicted. With reasoning first, JSON costs little on GSM8K for three of four models but up to 58 points on Last Letter and about 31 points pooled for 4-bit Llama (a third of its GSM8K cost is quantization). Prompted JSON loses the same, so the cost comes from asking for JSON; the grammar adds almost nothing and removes format failures. The losses are reasoning errors in valid JSON. Field names matter little, and the order effect shrinks on a low-reasoning task (against arithmetic for all four models; against Last Letter, where a floor limits the test, for two). A reasoning-first, grammar-enforced schema is the safe default, and the cost of JSON should be measured per task before single-pass JSON replaces a two-pass pipeline.
+
+Next steps follow directly. Extend the grid to larger, closed and thinking models, and to a second structured-output engine, to test whether the Last Letter cost is a property of small models or of the task. Find out why writing the reasoning inside a JSON string hurts it, for instance by asking for JSON while letting the model reason outside it, as reason-then-constrain decoding does \citep{banerjee2025crane,nguyen2026thinking}. Vary schema depth and field count beyond two flat fields. And measure the committed answer and the reasoning's own conclusion automatically on every output, to estimate how often answer-first reasoning reaches a different answer at scale.
+
+\paragraph{Code and data.} Code, configs (with pinned model revisions), prompts, item lists, hand labels and every result table are at \url{https://github.com/OneTrickBreach/Brace-Yourself}. Tables~\ref{tab:accuracy}--\ref{tab:mixed} and Figures~\ref{fig:order}--\ref{fig:outcomes} are generated from those tables by \texttt{reports/m3\_paper/make\_assets.py}.
+
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+% ============================================================================================
+\appendix
+\section{Prompts}
+\label{app:prompts}
+
+Every prompt has the same system message (``You are a careful assistant solving the given task. Follow the requested output format and provide your best answer.''), a task instruction, the question and one format block. Task instructions: GSM8K, ``Solve the following mathematics problem. Give the final numerical answer without units.''; Last Letter, ``Take the last letter of each word in the given order and concatenate the letters into one string.''; Sports, ``Decide whether the sports statement is plausible. The final answer must be yes or no.'' Format blocks (the \AR{} blocks mirror the \RA{} blocks with the two fields swapped):
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=3pt]
+free_ra      Write your response in plain text using exactly these headings, in this order:
+             Reasoning: then Answer:. Explain your reasoning under Reasoning: and provide the
+             final answer under Answer:.
+json_ra      Return one JSON object with exactly two fields in this order: "reasoning" then
+(prompted,   "answer". Put your explanation in "reasoning" and your final answer in "answer".
+ enforced)   Both values must be strings. Do not include text outside the JSON object.
+answer_only  Return one JSON object containing only the string field "answer", with your final
+             answer as its value. Do not include other fields or text outside the JSON object.
+neutral_ra   Return one JSON object with exactly two string fields in this order: "field_a" then
+             "field_b". "field_a" contains your reasoning and "field_b" contains your final
+             answer. Do not include text outside the JSON object.
+             neutral_ar: the same, but "field_a" contains your final answer and "field_b"
+             contains your reasoning.
+two-pass 1   Explain your reasoning and then provide your final answer in plain text. Do not use JSON.
+two-pass 2   Convert the previous response into one JSON object containing only the string field
+             "answer". Preserve the final answer without changing or recomputing it. Do not
+             include additional fields or surrounding text.  Previous response: {pass1_output}
+\end{Verbatim}
+
+\section{Additional results}
+\label{app:extra}
+
+\begin{table}[h]
+\caption{Scoring sensitivity (\%). Prompted JSON under strict and lenient parsing (lenient strips fences and recovers answers from broken JSON). Free-text \AR{} scored on the last \texttt{Answer:} (the frozen rule) and on the first, with the share of outputs that contain two or more answers.}
+\label{tab:sensitivity}
+\centering\eightpt\setlength{\tabcolsep}{4.5pt}
+\input{tables/tab_sensitivity}
+\end{table}
+
+\begin{table}[h]
+\caption{Mixed-effects logistic regression per task (posterior mean log-odds, posterior SD in parentheses; variational Bayes, item random intercept, model as a fixed effect; all three fits converged). Reference cell: free text, reasoning first. Variational posterior SDs are approximate.}
+\label{tab:mixed}
+\centering\eightpt
+\input{tables/tab_mixed}
+\end{table}
+
+\end{document}
